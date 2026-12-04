@@ -57,7 +57,9 @@ extension Galerkin.Unknowns {
     /// The number of `component` at `vertex`, or nil where it is held.
     @inlinable
     public subscript(vertex: Ordinal, component: Ordinal) -> Ordinal? {
-        let number = numbers[components * Int(bitPattern: vertex) + Int(bitPattern: component)]
+        let vertex = Int(bitPattern: vertex)
+        let component = Int(bitPattern: component)
+        let number = numbers[components * vertex + component]
         return number >= 0 ? Ordinal(UInt(number)) : nil
     }
 
