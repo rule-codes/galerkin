@@ -34,13 +34,13 @@ extension Galerkin.Rotation {
     public func turn(_ matrix: inout [Scalar], order: Int, offset: Int) {
         let p = offset + first
         let q = offset + second
-        for row in 0..<order {
+        (0..<order).forEach { row in
             let a = matrix[order * row + p]
             let b = matrix[order * row + q]
             matrix[order * row + p] = a * cosine + b * sine
             matrix[order * row + q] = -a * sine + b * cosine
         }
-        for column in 0..<order {
+        (0..<order).forEach { column in
             let a = matrix[order * p + column]
             let b = matrix[order * q + column]
             matrix[order * p + column] = a * cosine + b * sine

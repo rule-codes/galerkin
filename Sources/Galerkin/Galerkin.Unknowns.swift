@@ -16,7 +16,7 @@ extension Galerkin {
             precondition(vertices >= 0 && components > 0, "a vertex has at least one unknown")
             var numbers = [Int](repeating: -1, count: vertices * components)
             var count = 0
-            for vertex in 0..<vertices {
+            (0..<vertices).forEach { vertex in
                 let fixed = held[vertex] ?? []
                 for component in 0..<components where !fixed.contains(component) {
                     numbers[components * vertex + component] = count

@@ -51,7 +51,7 @@ extension `Galerkin Tests`.Solid {
     func `The cube's rule integrates every polynomial of its degree exactly`(degree: Int) {
         let rule = Galerkin.Reference.Hexahedron.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
-        for a in 0...degree {
+        (0...degree).forEach { a in
             for b in 0...(degree - a) {
                 for c in 0...(degree - a - b) {
                     let found = rule.integral { Self.monomial($0, a, b, c) }
@@ -65,7 +65,7 @@ extension `Galerkin Tests`.Solid {
     func `The tetrahedron's rule integrates every polynomial of its degree exactly`(degree: Int) {
         let rule = Galerkin.Reference.Tetrahedron.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
-        for a in 0...degree {
+        (0...degree).forEach { a in
             for b in 0...(degree - a) {
                 for c in 0...(degree - a - b) {
                     let found = rule.integral { Self.monomial($0, a, b, c) }
@@ -87,7 +87,7 @@ extension `Galerkin Tests`.Solid {
 
     @Test
     func `The cube's rule is no better than its degree when that is odd`() {
-        for count in 1...5 {
+        (1...5).forEach { count in
             let rule = Galerkin.Reference.Hexahedron.quadrature(degree: 2 * count - 1, Double.self)
             let found = rule.integral { `Galerkin Tests`.power($0.z, 2 * count) }
             #expect(abs(found - Self.cube(0, 0, 2 * count)) > 1e-6)

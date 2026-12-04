@@ -44,7 +44,7 @@ extension `Galerkin Tests`.Quadrature {
     func `The square's rule integrates every polynomial of its degree exactly`(degree: Int) {
         let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
-        for a in 0...degree {
+        (0...degree).forEach { a in
             for b in 0...(degree - a) {
                 let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
                 let exact = `Galerkin Tests`.square(a, b)
@@ -57,7 +57,7 @@ extension `Galerkin Tests`.Quadrature {
     func `The triangle's rule integrates every polynomial of its degree exactly`(degree: Int) {
         let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
-        for a in 0...degree {
+        (0...degree).forEach { a in
             for b in 0...(degree - a) {
                 let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
                 let exact = `Galerkin Tests`.triangle(a, b)
@@ -78,7 +78,7 @@ extension `Galerkin Tests`.Quadrature {
     @Test
     func `The square's rule is no better than its degree when that is odd`() {
         // n Gauss points integrate ξ^(2n) wrongly, so the rule of degree 2n − 1 misses degree 2n.
-        for count in 1...6 {
+        (1...6).forEach { count in
             let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 2 * count - 1, Double.self)
             let found = rule.integral { `Galerkin Tests`.power($0.x, 2 * count) }
             #expect(abs(found - `Galerkin Tests`.square(2 * count, 0)) > 1e-6)
@@ -180,7 +180,7 @@ extension `Galerkin Tests`.Shape {
         let quad = [Point<2, Double>(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1)]
         // The shoelace area.
         var shoelace = 0.0
-        for i in 0..<4 { shoelace += quad[i].x * quad[(i + 1) % 4].y - quad[(i + 1) % 4].x * quad[i].y }
+        (0..<4).forEach { i in shoelace += quad[i].x * quad[(i + 1) % 4].y - quad[(i + 1) % 4].x * quad[i].y }
         let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 2, Double.self)
         let area = rule.integral {
             Galerkin.Jacobian(Galerkin.Reference.Quadrilateral.shape(at: $0), corners: quad).determinant
@@ -212,7 +212,7 @@ extension `Galerkin Tests`.Assembly {
     /// A random symmetric `order` × `order` matrix, row-major.
     static func symmetric(_ order: Int, _ stream: inout `Galerkin Tests`.Stream) -> [Double] {
         var matrix = [Double](repeating: 0, count: order * order)
-        for a in 0..<order {
+        (0..<order).forEach { a in
             for b in a..<order {
                 let value = stream.next()
                 matrix[order * a + b] = value
@@ -228,7 +228,7 @@ extension `Galerkin Tests`.Assembly {
         let columns = 3
         let components = 3
         var elements: [[Int]] = []
-        for row in 0..<2 {
+        (0..<2).forEach { row in
             for column in 0..<columns {
                 let first = row * (columns + 1) + column
                 elements.append([first, first + 1, first + columns + 2, first + columns + 1])
@@ -254,7 +254,7 @@ extension `Galerkin Tests`.Assembly {
         for (corners, matrix) in zip(elements, matrices) {
             for (i, p) in corners.enumerated() {
                 for (j, q) in corners.enumerated() {
-                    for a in 0..<components {
+                    (0..<components).forEach { a in
                         for b in 0..<components {
                             dense[full * (components * p + a) + components * q + b] +=
                                 matrix[4 * components * (components * i + a) + components * j + b]
@@ -264,7 +264,7 @@ extension `Galerkin Tests`.Assembly {
             }
         }
         var turn = [Double](repeating: 0, count: full * full)
-        for index in 0..<full { turn[full * index + index] = 1 }
+        (0..<full).forEach { index in turn[full * index + index] = 1 }
         for (vertex, rotation) in rotations {
             let p = components * vertex + rotation.first
             let q = components * vertex + rotation.second
@@ -274,7 +274,7 @@ extension `Galerkin Tests`.Assembly {
             turn[full * q + q] = rotation.cosine
         }
         var turned = [Double](repeating: 0, count: full * full)
-        for r in 0..<full {
+        (0..<full).forEach { r in
             for c in 0..<full {
                 var sum = 0.0
                 for k in 0..<full {
@@ -286,7 +286,7 @@ extension `Galerkin Tests`.Assembly {
             }
         }
         var free: [Int] = []
-        for vertex in 0..<vertices {
+        (0..<vertices).forEach { vertex in
             for component in 0..<components where !(held[vertex]?.contains(component) ?? false) {
                 free.append(components * vertex + component)
             }

@@ -27,7 +27,7 @@ extension `Galerkin Tests`.Surface {
         }
         // The shoelace area of the face before it was turned.
         var shoelace = 0.0
-        for i in 0..<4 {
+        (0..<4).forEach { i in
             let (a, b) = (Self.flat[i], Self.flat[(i + 1) % 4])
             shoelace += a.x * b.y - b.x * a.y
         }
@@ -75,7 +75,7 @@ extension `Galerkin Tests`.Surface {
         let steps = 400
         func weight(_ i: Int) -> Double { i == 0 || i == steps ? 1 : (i % 2 == 1 ? 4 : 2) }
         var simpson = 0.0
-        for i in 0...steps {
+        (0...steps).forEach { i in
             for j in 0...steps {
                 let (x, y) = (Double(i) / Double(steps), Double(j) / Double(steps))
                 simpson += weight(i) * weight(j) * (1 + x * x + y * y).squareRoot()

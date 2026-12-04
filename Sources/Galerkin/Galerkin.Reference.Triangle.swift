@@ -67,12 +67,11 @@ extension Galerkin.Reference.Triangle {
         let corners = corners(Scalar.self)
         var points: [Point<2, Scalar>] = []
         var weights: [Scalar] = []
-        for edge in 0..<3 {
+        (0..<3).forEach { edge in
             let a = corners[edge]
             let b = corners[(edge + 1) % 3]
-            // The cut (a, b, point) over the reference triangle: twice its area, the map's determinant.
             let ratio = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x)
-            guard ratio > 0 else { continue }
+            guard ratio > 0 else { return }
             for (reference, weight) in zip(rule.points, rule.weights) {
                 let s = reference.x
                 let t = reference.y

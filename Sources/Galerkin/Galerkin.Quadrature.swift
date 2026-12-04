@@ -54,7 +54,7 @@ extension Galerkin.Quadrature where N == 1 {
             }
             return (current, Scalar(count) * (x * current - previous) / (x * x - 1))
         }
-        for index in 0..<(count + 1) / 2 {
+        (0..<(count + 1) / 2).forEach { index in
             var x = Scalar(Double.cos(Double.pi * (Double(index) + 0.75) / (Double(count) + 0.5)))
             var step = 0
             while step < 100 {
