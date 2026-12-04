@@ -26,13 +26,14 @@ extension Galerkin.Reference.Triangle {
     /// with one more point along t to carry the factor 1 − t. Every point lies inside the triangle and every weight is
     /// positive.
     @inlinable
-    public static func quadrature<Scalar: BinaryFloatingPoint>(
-        degree: Int,
+    public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
+        degree: Degree,
         _: Scalar.Type = Scalar.self
     ) -> Galerkin.Quadrature<2, Scalar> {
+        let degree = Int(degree)
         precondition(degree >= 0, "a degree is not negative")
-        let along = Galerkin.Quadrature<1, Scalar>.gauss(count: degree / 2 + 1)
-        let across = Galerkin.Quadrature<1, Scalar>.gauss(count: (degree + 1) / 2 + 1)
+        let along = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt(degree / 2 + 1)))
+        let across = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt((degree + 1) / 2 + 1)))
         var points: [Point<2, Scalar>] = []
         var weights: [Scalar] = []
         for (v, weight) in zip(across.nodes, across.weights) {
@@ -55,10 +56,11 @@ extension Galerkin.Reference.Triangle {
     /// converges. It converges slowly where `point` is close to an edge next to that edge's length, since 1 / r
     /// along the edge is then nearly singular; a singular part known in closed form is best subtracted first. A
     /// cut of no area, from a point on an edge, is left out.
-    public static func quadrature<Scalar: BinaryFloatingPoint>(
-        degree: Int,
+    public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
+        degree: Degree,
         around point: Point<2, Scalar>
     ) -> Galerkin.Quadrature<2, Scalar> {
+        let degree = Int(degree)
         precondition(
             point.x >= 0 && point.y >= 0 && point.x + point.y <= 1,
             "the singular point lies in the triangle"

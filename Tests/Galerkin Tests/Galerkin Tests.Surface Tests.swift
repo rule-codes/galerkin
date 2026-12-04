@@ -76,7 +76,7 @@ extension `Galerkin Tests`.Surface {
         func weight(_ i: Int) -> Double { i == 0 || i == steps ? 1 : (i % 2 == 1 ? 4 : 2) }
         var simpson = 0.0
         (0...steps).forEach { i in
-            for j in 0...steps {
+            (0...steps).forEach { j in
                 let (x, y) = (Double(i) / Double(steps), Double(j) / Double(steps))
                 simpson += weight(i) * weight(j) * (1 + x * x + y * y).squareRoot()
             }

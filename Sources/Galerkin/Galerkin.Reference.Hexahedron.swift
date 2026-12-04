@@ -44,12 +44,13 @@ extension Galerkin.Reference.Hexahedron {
     /// The tensor-product Gauss rule exact for every polynomial of degree `degree` in each of ξ, η and ζ, and so
     /// for every polynomial of total degree `degree`.
     @inlinable
-    public static func quadrature<Scalar: BinaryFloatingPoint>(
-        degree: Int,
+    public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
+        degree: Degree,
         _: Scalar.Type = Scalar.self
     ) -> Galerkin.Quadrature<3, Scalar> {
+        let degree = Int(degree)
         precondition(degree >= 0, "a degree is not negative")
-        let line = Galerkin.Quadrature<1, Scalar>.gauss(count: degree / 2 + 1)
+        let line = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt(degree / 2 + 1)))
         var points: [Point<3, Scalar>] = []
         var weights: [Scalar] = []
         for (zeta, outer) in zip(line.nodes, line.weights) {

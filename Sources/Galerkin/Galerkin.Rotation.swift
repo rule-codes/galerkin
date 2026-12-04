@@ -16,8 +16,10 @@ extension Galerkin {
         /// Turns `first` and `second` into the components along `direction` and along its normal; `direction`
         /// need not be a unit vector.
         @inlinable
-        public init(_ first: Int, _ second: Int, along direction: (x: Scalar, y: Scalar)) {
+        public init(_ first: Ordinal, _ second: Ordinal, along direction: (x: Scalar, y: Scalar)) {
             precondition(first != second, "two different components")
+            let first = Int(bitPattern: first)
+            let second = Int(bitPattern: second)
             let length = (direction.x * direction.x + direction.y * direction.y).squareRoot()
             precondition(length > 0, "a direction is not zero")
             self.first = first
@@ -29,9 +31,17 @@ extension Galerkin {
 }
 
 extension Galerkin.Rotation {
+    @available(*, deprecated, message: "rewrite: init(Ordinal(UInt($0)), Ordinal(UInt($1)), along: $2)")
+    @inlinable
+    public init(_ first: Int, _ second: Int, along direction: (x: Scalar, y: Scalar)) {
+        self.init(Ordinal(UInt(first)), Ordinal(UInt(second)), along: direction)
+    }
+
     /// Replaces the `order` × `order` row-major `matrix` by Tᵀ A T, with these components at `offset`.
     @inlinable
-    public func turn(_ matrix: inout [Scalar], order: Int, offset: Int) {
+    public func turn(_ matrix: inout [Scalar], order: Cardinal, offset: Ordinal) {
+        let order = Int(bitPattern: order)
+        let offset = Int(bitPattern: offset)
         let p = offset + first
         let q = offset + second
         (0..<order).forEach { row in
@@ -46,6 +56,12 @@ extension Galerkin.Rotation {
             matrix[order * p + column] = a * cosine + b * sine
             matrix[order * q + column] = -a * sine + b * cosine
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: turn($0, order: Cardinal(UInt($1)), offset: Ordinal(UInt($2)))")
+    @inlinable
+    public func turn(_ matrix: inout [Scalar], order: Int, offset: Int) {
+        turn(&matrix, order: Cardinal(UInt(order)), offset: Ordinal(UInt(offset)))
     }
 }
 

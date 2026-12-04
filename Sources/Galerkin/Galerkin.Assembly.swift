@@ -33,18 +33,20 @@ extension Galerkin.Assembly {
         precondition(matrix.count == order * order, "one row and column per component of each corner")
         var matrix = matrix
         for (local, vertex) in corners.enumerated() {
-            rotations[vertex]?.turn(&matrix, order: order, offset: components * local)
+            rotations[vertex]?.turn(&matrix, order: Cardinal(UInt(order)), offset: Ordinal(UInt(components * local)))
         }
-        var map: [Int] = []
+        var map: [Ordinal?] = []
         map.reserveCapacity(order)
         for vertex in corners {
-            (0..<components).forEach { component in map.append(unknowns[vertex, component] ?? -1) }
+            (0..<components).forEach { component in
+                map.append(unknowns[Ordinal(UInt(vertex)), Ordinal(UInt(component))])
+            }
         }
-        for a in 0..<order where map[a] >= 0 {
-            for b in a..<order where map[b] >= 0 {
-                storage.append(
-                    Sparse.Symmetric.Entry(Ordinal(UInt(map[a])), Ordinal(UInt(map[b])), matrix[order * a + b])
-                )
+        (0..<order).forEach { a in
+            guard let row = map[a] else { return }
+            (a..<order).forEach { b in
+                guard let column = map[b] else { return }
+                storage.append(Sparse.Symmetric.Entry(row, column, matrix[order * a + b]))
             }
         }
     }

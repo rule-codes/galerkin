@@ -43,7 +43,7 @@ extension `Galerkin Tests`.Singular {
             let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, around: point)
             #expect(rule.degree == degree)
             (0...degree).forEach { a in
-                for b in 0...(degree - a) {
+                (0...(degree - a)).forEach { b in
                     let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
                     let exact = `Galerkin Tests`.triangle(a, b)
                     #expect(abs(found - exact) < 1e-14, "around \(point), ξ^\(a) η^\(b): \(found), exact \(exact)")

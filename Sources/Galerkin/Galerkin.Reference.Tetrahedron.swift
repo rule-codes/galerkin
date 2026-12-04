@@ -28,14 +28,15 @@ extension Galerkin.Reference.Tetrahedron {
     /// ζ = c for (a, b, c) in [0, 1]³, with dξ dη dζ = (1 − b)(1 − c)² da db dc, and one more point along b and two
     /// more along c to carry that factor. Every point lies inside the tetrahedron and every weight is positive.
     @inlinable
-    public static func quadrature<Scalar: BinaryFloatingPoint>(
-        degree: Int,
+    public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
+        degree: Degree,
         _: Scalar.Type = Scalar.self
     ) -> Galerkin.Quadrature<3, Scalar> {
+        let degree = Int(degree)
         precondition(degree >= 0, "a degree is not negative")
-        let first = Galerkin.Quadrature<1, Scalar>.gauss(count: degree / 2 + 1)
-        let second = Galerkin.Quadrature<1, Scalar>.gauss(count: (degree + 1) / 2 + 1)
-        let third = Galerkin.Quadrature<1, Scalar>.gauss(count: (degree + 2) / 2 + 1)
+        let first = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt(degree / 2 + 1)))
+        let second = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt((degree + 1) / 2 + 1)))
+        let third = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt((degree + 2) / 2 + 1)))
         var points: [Point<3, Scalar>] = []
         var weights: [Scalar] = []
         for (w, outer) in zip(third.nodes, third.weights) {

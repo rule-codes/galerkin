@@ -12,11 +12,11 @@ extension Galerkin {
         public let degree: Int
 
         @inlinable
-        public init(points: [Point<N, Scalar>], weights: [Scalar], degree: Int) {
+        public init<Degree: BinaryInteger>(points: [Point<N, Scalar>], weights: [Scalar], degree: Degree) {
             precondition(points.count == weights.count, "one weight per point")
             self.points = points
             self.weights = weights
-            self.degree = degree
+            self.degree = Int(degree)
         }
     }
 }
@@ -37,8 +37,9 @@ extension Galerkin.Quadrature where N == 1 {
     ///
     /// Each node is the root of the Legendre polynomial Pₙ found by Newton's method from Tricomi's estimate
     /// cos(π (i + ¾) / (n + ½)), and its weight is 2 / ((1 − x²) Pₙ′(x)²).
-    public static func gauss(count: Int) -> (nodes: [Scalar], weights: [Scalar]) {
-        precondition(count > 0, "a Gauss rule has at least one point")
+    public static func gauss(count: Cardinal) -> (nodes: [Scalar], weights: [Scalar]) {
+        precondition(count > .zero, "a Gauss rule has at least one point")
+        let count = Int(bitPattern: count)
         var nodes = [Scalar](repeating: 0, count: count)
         var weights = [Scalar](repeating: 0, count: count)
         /// Pₙ(x) and Pₙ′(x), from P₀ = 1, P₁ = x and (k + 1) Pₖ₊₁ = (2k + 1) x Pₖ − k Pₖ₋₁.
@@ -74,6 +75,11 @@ extension Galerkin.Quadrature where N == 1 {
         }
         if count % 2 == 1 { nodes[count / 2] = 0 }
         return (nodes, weights)
+    }
+
+    @available(*, deprecated, message: "rewrite: gauss(count: Cardinal(UInt($0)))")
+    public static func gauss(count: Int) -> (nodes: [Scalar], weights: [Scalar]) {
+        gauss(count: Cardinal(UInt(count)))
     }
 }
 

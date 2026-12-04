@@ -12,13 +12,16 @@ extension Galerkin {
         /// Numbers `components` unknowns at each of `vertices` vertices, except the components `held` names for a
         /// vertex.
         @inlinable
-        public init(vertices: Int, components: Int, held: [Int: Set<Int>] = [:]) {
-            precondition(vertices >= 0 && components > 0, "a vertex has at least one unknown")
+        public init(vertices: Cardinal, components: Cardinal, held: [Int: Set<Int>] = [:]) {
+            precondition(components > .zero, "a vertex has at least one unknown")
+            let vertices = Int(bitPattern: vertices)
+            let components = Int(bitPattern: components)
             var numbers = [Int](repeating: -1, count: vertices * components)
             var count = 0
             (0..<vertices).forEach { vertex in
                 let fixed = held[vertex] ?? []
-                for component in 0..<components where !fixed.contains(component) {
+                (0..<components).forEach { component in
+                    guard !fixed.contains(component) else { return }
                     numbers[components * vertex + component] = count
                     count += 1
                 }
@@ -31,15 +34,37 @@ extension Galerkin {
 }
 
 extension Galerkin.Unknowns {
+    @available(*, deprecated, message: "rewrite: init(vertices: Cardinal(UInt($0)), components: Cardinal(UInt($1)))")
+    @inlinable
+    public init(vertices: Int, components: Int) {
+        self.init(vertices: Cardinal(UInt(vertices)), components: Cardinal(UInt(components)))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: init(vertices: Cardinal(UInt($0)), components: Cardinal(UInt($1)), held: $2)"
+    )
+    @inlinable
+    public init(vertices: Int, components: Int, held: [Int: Set<Int>]) {
+        self.init(vertices: Cardinal(UInt(vertices)), components: Cardinal(UInt(components)), held: held)
+    }
+
     /// How many vertices are numbered.
     @inlinable
     public var vertices: Int { numbers.count / components }
 
     /// The number of `component` at `vertex`, or nil where it is held.
     @inlinable
+    public subscript(vertex: Ordinal, component: Ordinal) -> Ordinal? {
+        let number = numbers[components * Int(bitPattern: vertex) + Int(bitPattern: component)]
+        return number >= 0 ? Ordinal(UInt(number)) : nil
+    }
+
+    @available(*, deprecated, message: "subscript with Ordinal(UInt(vertex)), Ordinal(UInt(component)); it returns an Ordinal")
+    @inlinable
     public subscript(vertex: Int, component: Int) -> Int? {
-        let number = numbers[components * vertex + component]
-        return number >= 0 ? number : nil
+        self[Ordinal(UInt(vertex)), Ordinal(UInt(component))].map(Int.init(bitPattern:))
     }
 }
 

@@ -45,7 +45,7 @@ extension `Galerkin Tests`.Quadrature {
         let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
         (0...degree).forEach { a in
-            for b in 0...(degree - a) {
+            (0...(degree - a)).forEach { b in
                 let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
                 let exact = `Galerkin Tests`.square(a, b)
                 #expect(abs(found - exact) < 1e-13, "ξ^\(a) η^\(b): \(found), exact \(exact)")
@@ -58,7 +58,7 @@ extension `Galerkin Tests`.Quadrature {
         let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
         (0...degree).forEach { a in
-            for b in 0...(degree - a) {
+            (0...(degree - a)).forEach { b in
                 let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
                 let exact = `Galerkin Tests`.triangle(a, b)
                 #expect(abs(found - exact) < 1e-14, "ξ^\(a) η^\(b): \(found), exact \(exact)")
@@ -87,14 +87,14 @@ extension `Galerkin Tests`.Quadrature {
 
     @Test
     func `Gauss nodes and weights match the closed forms`() {
-        let two = Galerkin.Quadrature<1, Double>.gauss(count: 2)
+        let two = Galerkin.Quadrature<1, Double>.gauss(count: Cardinal(2))
         #expect(abs(two.nodes[1] - 1 / 3.0.squareRoot()) < 1e-15 && two.nodes[0] == -two.nodes[1])
         #expect(two.weights.allSatisfy { abs($0 - 1) < 1e-15 })
-        let three = Galerkin.Quadrature<1, Double>.gauss(count: 3)
+        let three = Galerkin.Quadrature<1, Double>.gauss(count: Cardinal(3))
         #expect(three.nodes[1] == 0)
         #expect(abs(three.nodes[2] - 0.6.squareRoot()) < 1e-15)
         #expect(abs(three.weights[1] - 8 / 9.0) < 1e-15 && abs(three.weights[2] - 5 / 9.0) < 1e-15)
-        let float = Galerkin.Quadrature<1, Float>.gauss(count: 3)
+        let float = Galerkin.Quadrature<1, Float>.gauss(count: Cardinal(3))
         #expect(abs(float.nodes[2] - Float(0.6).squareRoot()) < 1e-6)
     }
 }
@@ -201,19 +201,20 @@ extension `Galerkin Tests` {
 extension `Galerkin Tests`.Assembly {
     @Test
     func `Unknowns are numbered vertex by vertex, skipping the held ones`() {
-        let unknowns = Galerkin.Unknowns(vertices: 3, components: 2, held: [0: [1], 2: [0, 1]])
+        let unknowns = Galerkin.Unknowns(vertices: Cardinal(3), components: Cardinal(2), held: [0: [1], 2: [0, 1]])
         #expect(unknowns.count == 3)
         #expect(unknowns.vertices == 3)
-        #expect(unknowns[0, 0] == 0 && unknowns[0, 1] == nil)
-        #expect(unknowns[1, 0] == 1 && unknowns[1, 1] == 2)
-        #expect(unknowns[2, 0] == nil && unknowns[2, 1] == nil)
+        func number(_ vertex: UInt, _ component: UInt) -> Ordinal? { unknowns[Ordinal(vertex), Ordinal(component)] }
+        #expect(number(0, 0) == Ordinal(0) && number(0, 1) == nil)
+        #expect(number(1, 0) == Ordinal(1) && number(1, 1) == Ordinal(2))
+        #expect(number(2, 0) == nil && number(2, 1) == nil)
     }
 
     /// A random symmetric `order` × `order` matrix, row-major.
     static func symmetric(_ order: Int, _ stream: inout `Galerkin Tests`.Stream) -> [Double] {
         var matrix = [Double](repeating: 0, count: order * order)
         (0..<order).forEach { a in
-            for b in a..<order {
+            (a..<order).forEach { b in
                 let value = stream.next()
                 matrix[order * a + b] = value
                 matrix[order * b + a] = value
@@ -229,7 +230,7 @@ extension `Galerkin Tests`.Assembly {
         let components = 3
         var elements: [[Int]] = []
         (0..<2).forEach { row in
-            for column in 0..<columns {
+            (0..<columns).forEach { column in
                 let first = row * (columns + 1) + column
                 elements.append([first, first + 1, first + columns + 2, first + columns + 1])
             }
@@ -237,11 +238,11 @@ extension `Galerkin Tests`.Assembly {
         let vertices = 3 * (columns + 1)
         let held: [Int: Set<Int>] = [0: [0, 1, 2], 1: [0], 5: [0, 2], 11: [1]]
         let rotations: [Int: Galerkin.Rotation<Double>] = [
-            1: Galerkin.Rotation(1, 2, along: (x: 3, y: 4)),
-            6: Galerkin.Rotation(0, 2, along: (x: -1, y: 2)),
-            11: Galerkin.Rotation(1, 2, along: (x: 0.6, y: -0.8)),
+            1: Galerkin.Rotation(Ordinal(1), Ordinal(2), along: (x: 3, y: 4)),
+            6: Galerkin.Rotation(Ordinal(0), Ordinal(2), along: (x: -1, y: 2)),
+            11: Galerkin.Rotation(Ordinal(1), Ordinal(2), along: (x: 0.6, y: -0.8)),
         ]
-        let unknowns = Galerkin.Unknowns(vertices: vertices, components: components, held: held)
+        let unknowns = Galerkin.Unknowns(vertices: Cardinal(UInt(vertices)), components: Cardinal(UInt(components)), held: held)
         var assembly = Galerkin.Assembly(unknowns, rotations: rotations)
         var stream = `Galerkin Tests`.Stream(state: 42)
         let matrices = elements.map { _ in Self.symmetric(4 * components, &stream) }
@@ -255,7 +256,7 @@ extension `Galerkin Tests`.Assembly {
             for (i, p) in corners.enumerated() {
                 for (j, q) in corners.enumerated() {
                     (0..<components).forEach { a in
-                        for b in 0..<components {
+                        (0..<components).forEach { b in
                             dense[full * (components * p + a) + components * q + b] +=
                                 matrix[4 * components * (components * i + a) + components * j + b]
                         }
@@ -275,10 +276,11 @@ extension `Galerkin Tests`.Assembly {
         }
         var turned = [Double](repeating: 0, count: full * full)
         (0..<full).forEach { r in
-            for c in 0..<full {
+            (0..<full).forEach { c in
                 var sum = 0.0
-                for k in 0..<full {
-                    for l in 0..<full where turn[full * k + r] != 0 && turn[full * l + c] != 0 {
+                (0..<full).forEach { k in
+                    (0..<full).forEach { l in
+                        guard turn[full * k + r] != 0 && turn[full * l + c] != 0 else { return }
                         sum += turn[full * k + r] * dense[full * k + l] * turn[full * l + c]
                     }
                 }
@@ -287,7 +289,8 @@ extension `Galerkin Tests`.Assembly {
         }
         var free: [Int] = []
         (0..<vertices).forEach { vertex in
-            for component in 0..<components where !(held[vertex]?.contains(component) ?? false) {
+            (0..<components).forEach { component in
+                guard !(held[vertex]?.contains(component) ?? false) else { return }
                 free.append(components * vertex + component)
             }
         }
@@ -306,7 +309,7 @@ extension `Galerkin Tests`.Assembly {
         var stream = `Galerkin Tests`.Stream(state: 3)
         let matrix = Self.symmetric(6, &stream)
         var turned = matrix
-        Galerkin.Rotation(0, 1, along: (x: 2, y: 0)).turn(&turned, order: 6, offset: 3)
+        Galerkin.Rotation(Ordinal(0), Ordinal(1), along: (x: 2, y: 0)).turn(&turned, order: Cardinal(6), offset: Ordinal(3))
         #expect(turned == matrix)
     }
 }

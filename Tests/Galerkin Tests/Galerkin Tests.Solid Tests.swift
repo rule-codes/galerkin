@@ -52,8 +52,8 @@ extension `Galerkin Tests`.Solid {
         let rule = Galerkin.Reference.Hexahedron.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
         (0...degree).forEach { a in
-            for b in 0...(degree - a) {
-                for c in 0...(degree - a - b) {
+            (0...(degree - a)).forEach { b in
+                (0...(degree - a - b)).forEach { c in
                     let found = rule.integral { Self.monomial($0, a, b, c) }
                     #expect(abs(found - Self.cube(a, b, c)) < 1e-13, "ξ^\(a) η^\(b) ζ^\(c): \(found)")
                 }
@@ -66,8 +66,8 @@ extension `Galerkin Tests`.Solid {
         let rule = Galerkin.Reference.Tetrahedron.quadrature(degree: degree, Double.self)
         #expect(rule.degree == degree)
         (0...degree).forEach { a in
-            for b in 0...(degree - a) {
-                for c in 0...(degree - a - b) {
+            (0...(degree - a)).forEach { b in
+                (0...(degree - a - b)).forEach { c in
                     let found = rule.integral { Self.monomial($0, a, b, c) }
                     let exact = Self.tetrahedron(a, b, c)
                     #expect(abs(found - exact) < 1e-15, "ξ^\(a) η^\(b) ζ^\(c): \(found), exact \(exact)")
