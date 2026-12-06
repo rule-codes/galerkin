@@ -38,14 +38,14 @@ extension Galerkin.Assembly {
         var map: [Ordinal?] = []
         map.reserveCapacity(order)
         for vertex in corners {
-            (0..<components).forEach { component in
+            for component in (0..<components) {
                 map.append(unknowns[Ordinal(UInt(vertex)), Ordinal(UInt(component))])
             }
         }
-        (0..<order).forEach { a in
-            guard let row = map[a] else { return }
-            (a..<order).forEach { b in
-                guard let column = map[b] else { return }
+        for a in (0..<order) {
+            guard let row = map[a] else { continue }
+            for b in (a..<order) {
+                guard let column = map[b] else { continue }
                 storage.append(Sparse.Symmetric.Entry(row, column, matrix[order * a + b]))
             }
         }

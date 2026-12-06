@@ -69,11 +69,11 @@ extension Galerkin.Reference.Triangle {
         let corners = corners(Scalar.self)
         var points: [Point<2, Scalar>] = []
         var weights: [Scalar] = []
-        (0..<3).forEach { edge in
+        for edge in (0..<3) {
             let a = corners[edge]
             let b = corners[(edge + 1) % 3]
             let ratio = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x)
-            guard ratio > 0 else { return }
+            guard ratio > 0 else { continue }
             for (reference, weight) in zip(rule.points, rule.weights) {
                 let s = reference.x
                 let t = reference.y

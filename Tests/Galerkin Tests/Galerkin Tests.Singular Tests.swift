@@ -13,14 +13,14 @@ extension `Galerkin Tests`.Singular {
     static func inverseDistance(from p: Point<2, Double>) -> Double {
         let corners = Galerkin.Reference.Triangle.corners(Double.self)
         var sum = 0.0
-        (0..<3).forEach { edge in
+        for edge in (0..<3) {
             let a = corners[edge]
             let b = corners[(edge + 1) % 3]
             let length = ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)).squareRoot()
             let tx = (b.x - a.x) / length
             let ty = (b.y - a.y) / length
             let h = (b.x - a.x) * (a.y - p.y) / length - (b.y - a.y) * (a.x - p.x) / length
-            guard abs(h) > 1e-15 else { return }
+            guard abs(h) > 1e-15 else { continue }
             let s1 = (a.x - p.x) * tx + (a.y - p.y) * ty
             let s2 = (b.x - p.x) * tx + (b.y - p.y) * ty
             sum += abs(h) * (asinh(s2 / abs(h)) - asinh(s1 / abs(h)))
@@ -42,8 +42,8 @@ extension `Galerkin Tests`.Singular {
         for point in Self.singular {
             let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, around: point)
             #expect(rule.degree == degree)
-            (0...degree).forEach { a in
-                (0...(degree - a)).forEach { b in
+            for a in (0...degree) {
+                for b in (0...(degree - a)) {
                     let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
                     let exact = `Galerkin Tests`.triangle(a, b)
                     #expect(abs(found - exact) < 1e-14, "around \(point), ξ^\(a) η^\(b): \(found), exact \(exact)")

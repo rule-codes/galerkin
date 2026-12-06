@@ -18,10 +18,10 @@ extension Galerkin {
             let components = Int(bitPattern: components)
             var numbers = [Int](repeating: -1, count: vertices * components)
             var count = 0
-            (0..<vertices).forEach { vertex in
+            for vertex in (0..<vertices) {
                 let fixed = held[vertex] ?? []
-                (0..<components).forEach { component in
-                    guard !fixed.contains(component) else { return }
+                for component in (0..<components) {
+                    guard !fixed.contains(component) else { continue }
                     numbers[components * vertex + component] = count
                     count += 1
                 }

@@ -76,7 +76,7 @@ extension Galerkin.Jacobian {
         var y: [Scalar] = []
         x.reserveCapacity(shape.count)
         y.reserveCapacity(shape.count)
-        (0..<shape.count).forEach { index in
+        for index in (0..<shape.count) {
             let gradient = cartesian(xi: shape.xi[index], eta: shape.eta[index])
             x.append(gradient.x)
             y.append(gradient.y)

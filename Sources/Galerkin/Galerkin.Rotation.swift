@@ -44,13 +44,13 @@ extension Galerkin.Rotation {
         let offset = Int(bitPattern: offset)
         let p = offset + first
         let q = offset + second
-        (0..<order).forEach { row in
+        for row in (0..<order) {
             let a = matrix[order * row + p]
             let b = matrix[order * row + q]
             matrix[order * row + p] = a * cosine + b * sine
             matrix[order * row + q] = -a * sine + b * cosine
         }
-        (0..<order).forEach { column in
+        for column in (0..<order) {
             let a = matrix[order * p + column]
             let b = matrix[order * q + column]
             matrix[order * p + column] = a * cosine + b * sine
