@@ -31,11 +31,6 @@ extension Galerkin {
 }
 
 extension Galerkin.Rotation {
-    @available(*, deprecated, message: "rewrite: init(Ordinal(UInt($0)), Ordinal(UInt($1)), along: $2)")
-    @inlinable
-    public init(_ first: Int, _ second: Int, along direction: (x: Scalar, y: Scalar)) {
-        self.init(Ordinal(UInt(first)), Ordinal(UInt(second)), along: direction)
-    }
 
     /// Replaces the `order` × `order` row-major `matrix` by Tᵀ A T, with these components at `offset`.
     @inlinable
@@ -56,12 +51,6 @@ extension Galerkin.Rotation {
             matrix[order * p + column] = a * cosine + b * sine
             matrix[order * q + column] = -a * sine + b * cosine
         }
-    }
-
-    @available(*, deprecated, message: "rewrite: turn($0, order: Cardinal(UInt($1)), offset: Ordinal(UInt($2)))")
-    @inlinable
-    public func turn(_ matrix: inout [Scalar], order: Int, offset: Int) {
-        turn(&matrix, order: Cardinal(UInt(order)), offset: Ordinal(UInt(offset)))
     }
 }
 

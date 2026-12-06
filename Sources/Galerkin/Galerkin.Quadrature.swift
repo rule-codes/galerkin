@@ -76,11 +76,6 @@ extension Galerkin.Quadrature where N == 1 {
         if count % 2 == 1 { nodes[count / 2] = 0 }
         return (nodes, weights)
     }
-
-    @available(*, deprecated, message: "rewrite: gauss(count: Cardinal(UInt($0)))")
-    public static func gauss(count: Int) -> (nodes: [Scalar], weights: [Scalar]) {
-        gauss(count: Cardinal(UInt(count)))
-    }
 }
 
 extension Galerkin.Quadrature: Equatable {}

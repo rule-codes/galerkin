@@ -15,30 +15,6 @@ extension Galerkin {
 }
 
 extension Galerkin.Jacobian {
-    @available(*, deprecated, message: "rewrite: init(xi: Vector(x: $0, y: $1), eta: Vector(x: $2, y: $3))")
-    @inlinable
-    public init(xXi: Scalar, yXi: Scalar, xEta: Scalar, yEta: Scalar) {
-        self.init(xi: Vector(x: xXi, y: yXi), eta: Vector(x: xEta, y: yEta))
-    }
-
-    @available(*, deprecated, message: "rewrite: xi.x")
-    @inlinable
-    public var xXi: Scalar { xi.x }
-
-    @available(*, deprecated, message: "rewrite: xi.y")
-    @inlinable
-    public var yXi: Scalar { xi.y }
-
-    @available(*, deprecated, message: "rewrite: eta.x")
-    @inlinable
-    public var xEta: Scalar { eta.x }
-
-    @available(*, deprecated, message: "rewrite: eta.y")
-    @inlinable
-    public var yEta: Scalar { eta.y }
-}
-
-extension Galerkin.Jacobian {
     /// The Jacobian of the element with these corners, in the reference cell's order, where `shape` was evaluated.
     @inlinable
     public init(_ shape: Galerkin.Shape<Scalar>, corners: [Point<2, Scalar>]) {

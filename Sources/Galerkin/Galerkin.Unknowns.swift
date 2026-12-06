@@ -34,21 +34,6 @@ extension Galerkin {
 }
 
 extension Galerkin.Unknowns {
-    @available(*, deprecated, message: "rewrite: init(vertices: Cardinal(UInt($0)), components: Cardinal(UInt($1)))")
-    @inlinable
-    public init(vertices: Int, components: Int) {
-        self.init(vertices: Cardinal(UInt(vertices)), components: Cardinal(UInt(components)))
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: init(vertices: Cardinal(UInt($0)), components: Cardinal(UInt($1)), held: $2)"
-    )
-    @inlinable
-    public init(vertices: Int, components: Int, held: [Int: Set<Int>]) {
-        self.init(vertices: Cardinal(UInt(vertices)), components: Cardinal(UInt(components)), held: held)
-    }
 
     /// How many vertices are numbered.
     @inlinable
@@ -61,12 +46,6 @@ extension Galerkin.Unknowns {
         let component = Int(bitPattern: component)
         let number = numbers[components * vertex + component]
         return number >= 0 ? Ordinal(UInt(number)) : nil
-    }
-
-    @available(*, deprecated, message: "subscript with Ordinal(UInt(vertex)), Ordinal(UInt(component)); it returns an Ordinal")
-    @inlinable
-    public subscript(vertex: Int, component: Int) -> Int? {
-        self[Ordinal(UInt(vertex)), Ordinal(UInt(component))].map(Int.init(bitPattern:))
     }
 }
 
