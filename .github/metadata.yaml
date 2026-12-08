@@ -1,8 +1,0 @@
-description: "The Galerkin method for Swift: reference elements, quadrature and assembly of finite-element matrices into sparse ones."
-topics:
-  - finite-elements
-  - numerics
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
