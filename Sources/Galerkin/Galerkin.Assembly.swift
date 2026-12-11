@@ -1,14 +1,7 @@
 extension Galerkin {
-    /// The sum of element matrices over a model's unknowns, gathered as entries of a `Sparse.Symmetric`.
-    ///
-    /// Each element matrix is over its corners' components, corner by corner. Adding one turns the components of
-    /// every corner that has a rotation, drops the held ones, and adds its upper triangle at the unknowns' numbers.
-    public struct Assembly<Scalar: BinaryFloatingPoint> {
-        /// The numbering the entries are placed by.
+    @frozen public struct Assembly<Scalar: BinaryFloatingPoint> {
         public let unknowns: Unknowns
-        /// The vertices whose components are taken in a turned frame.
         public let rotations: [Int: Rotation<Scalar>]
-        /// The entries added so far.
         @usableFromInline var storage: [Sparse.Symmetric<Scalar>.Entry]
 
         @inlinable
@@ -21,11 +14,9 @@ extension Galerkin {
 }
 
 extension Galerkin.Assembly {
-    /// The entries added so far, each once for a pair of unknowns of one element.
     @inlinable
     public var entries: [Sparse.Symmetric<Scalar>.Entry] { storage }
 
-    /// Adds the symmetric row-major `matrix`, over the components of `corners` in order, corner by corner.
     @inlinable
     public mutating func add(_ matrix: [Scalar], at corners: [Int]) {
         let components = unknowns.components
@@ -51,7 +42,6 @@ extension Galerkin.Assembly {
         }
     }
 
-    /// The sum of every matrix added, of order `unknowns.count`.
     @inlinable
     public var matrix: Sparse.Symmetric<Scalar> {
         do throws(Sparse.Error) {

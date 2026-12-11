@@ -1,9 +1,6 @@
 extension Galerkin {
-    /// The derivative of the map from a reference cell onto an element, [[x,ξ  y,ξ], [x,η  y,η]], at one point.
-    public struct Jacobian<Scalar: BinaryFloatingPoint> {
-        /// (∂x/∂ξ, ∂y/∂ξ): the derivative of the map along ξ.
+    @frozen public struct Jacobian<Scalar: BinaryFloatingPoint> {
         public let xi: Vector<2, Scalar>
-        /// (∂x/∂η, ∂y/∂η): the derivative of the map along η.
         public let eta: Vector<2, Scalar>
 
         @inlinable
@@ -15,7 +12,6 @@ extension Galerkin {
 }
 
 extension Galerkin.Jacobian {
-    /// The Jacobian of the element with these corners, in the reference cell's order, where `shape` was evaluated.
     @inlinable
     public init(_ shape: Galerkin.Shape<Scalar>, corners: [Point<2, Scalar>]) {
         precondition(corners.count == shape.count, "one corner per shape function")
@@ -32,20 +28,15 @@ extension Galerkin.Jacobian {
         self.init(xi: Vector(x: xXi, y: yXi), eta: Vector(x: xEta, y: yEta))
     }
 
-    /// x,ξ y,η − y,ξ x,η: the ratio of an element's area to the reference cell's at this point, positive where the
-    /// map keeps the reference cell's orientation.
     @inlinable
     public var determinant: Scalar { xi.x * eta.y - xi.y * eta.x }
 
-    /// The derivatives along x and y of a quantity whose derivatives along ξ and η are `xi` and `eta`: J⁻¹ applied
-    /// to (∂/∂ξ, ∂/∂η). A covariant vector's components turn into Cartesian ones the same way.
     @inlinable
     public func cartesian(xi: Scalar, eta: Scalar) -> (x: Scalar, y: Scalar) {
         let det = determinant
         return ((self.eta.y * xi - self.xi.y * eta) / det, (self.xi.x * eta - self.eta.x * xi) / det)
     }
 
-    /// Every shape function's derivatives along x and y.
     @inlinable
     public func gradients(_ shape: Galerkin.Shape<Scalar>) -> (x: [Scalar], y: [Scalar]) {
         var x: [Scalar] = []

@@ -1,17 +1,13 @@
 extension Galerkin.Reference {
-    /// The tetrahedron with corners (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), in that order, with linear shape
-    /// functions.
-    public enum Tetrahedron {}
+    @frozen public enum Tetrahedron {}
 }
 
 extension Galerkin.Reference.Tetrahedron {
-    /// The corners (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1).
     @inlinable
     public static func corners<Scalar: BinaryFloatingPoint>(_: Scalar.Type = Scalar.self) -> [Point<3, Scalar>] {
         [Point(x: 0, y: 0, z: 0), Point(x: 1, y: 0, z: 0), Point(x: 0, y: 1, z: 0), Point(x: 0, y: 0, z: 1)]
     }
 
-    /// The linear shape functions 1 − ξ − η − ζ, ξ, η and ζ, and their derivatives, at `point` = (ξ, η, ζ).
     @inlinable
     public static func shape<Scalar: BinaryFloatingPoint>(at point: Point<3, Scalar>) -> Galerkin.Shape<Scalar> {
         Galerkin.Shape(
@@ -22,11 +18,6 @@ extension Galerkin.Reference.Tetrahedron {
         )
     }
 
-    /// A Gauss rule exact for every polynomial of total degree `degree`.
-    ///
-    /// It is the cube's Gauss rule collapsed onto the tetrahedron (Duffy): ξ = a (1 − b)(1 − c), η = b (1 − c),
-    /// ζ = c for (a, b, c) in [0, 1]³, with dξ dη dζ = (1 − b)(1 − c)² da db dc, and one more point along b and two
-    /// more along c to carry that factor. Every point lies inside the tetrahedron and every weight is positive.
     @inlinable
     public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
         degree: Degree,

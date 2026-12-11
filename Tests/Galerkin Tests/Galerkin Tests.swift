@@ -4,7 +4,6 @@ import Testing
 @Suite struct `Galerkin Tests` {}
 
 extension `Galerkin Tests` {
-    /// A reproducible stream of numbers in [−1, 1).
     struct Stream {
         var state: UInt64
 
@@ -14,16 +13,13 @@ extension `Galerkin Tests` {
         }
     }
 
-    /// n!
     static func factorial(_ n: Int) -> Double { n < 2 ? 1 : Double(n) * factorial(n - 1) }
 
-    /// ∫ ξᵃ ηᵇ over [−1, 1]².
     static func square(_ a: Int, _ b: Int) -> Double {
         func line(_ p: Int) -> Double { p % 2 == 1 ? 0 : 2 / Double(p + 1) }
         return line(a) * line(b)
     }
 
-    /// ∫ ξᵃ ηᵇ over the triangle (0, 0), (1, 0), (0, 1): a! b! / (a + b + 2)!.
     static func triangle(_ a: Int, _ b: Int) -> Double {
         factorial(a) * factorial(b) / factorial(a + b + 2)
     }
@@ -77,7 +73,6 @@ extension `Galerkin Tests`.Quadrature {
 
     @Test
     func `The square's rule is no better than its degree when that is odd`() {
-        // n Gauss points integrate ξ^(2n) wrongly, so the rule of degree 2n − 1 misses degree 2n.
         for count in (1...6) {
             let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 2 * count - 1, Double.self)
             let found = rule.integral { `Galerkin Tests`.power($0.x, 2 * count) }
@@ -178,7 +173,6 @@ extension `Galerkin Tests`.Shape {
     @Test
     func `The determinant integrated over the reference cell is the element's area`() {
         let quad = [Point<2, Double>(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1)]
-        // The shoelace area.
         var shoelace = 0.0
         for i in (0..<4) { shoelace += quad[i].x * quad[(i + 1) % 4].y - quad[(i + 1) % 4].x * quad[i].y }
         let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 2, Double.self)
@@ -210,7 +204,6 @@ extension `Galerkin Tests`.Assembly {
         #expect(number(2, 0) == nil && number(2, 1) == nil)
     }
 
-    /// A random symmetric `order` × `order` matrix, row-major.
     static func symmetric(_ order: Int, _ stream: inout `Galerkin Tests`.Stream) -> [Double] {
         var matrix = [Double](repeating: 0, count: order * order)
         for a in (0..<order) {
@@ -225,7 +218,6 @@ extension `Galerkin Tests`.Assembly {
 
     @Test
     func `Assembly equals the dense sum of the turned element matrices over the free unknowns`() {
-        // A 3 × 2 grid of quads with three components at each of its 12 vertices.
         let columns = 3
         let components = 3
         var elements: [[Int]] = []
@@ -249,7 +241,6 @@ extension `Galerkin Tests`.Assembly {
         for (corners, matrix) in zip(elements, matrices) { assembly.add(matrix, at: corners) }
         let sparse = assembly.matrix
 
-        // The dense sum over every component, then Tᵀ A T with T the block-diagonal turn, then the free rows.
         let full = vertices * components
         var dense = [Double](repeating: 0, count: full * full)
         for (corners, matrix) in zip(elements, matrices) {

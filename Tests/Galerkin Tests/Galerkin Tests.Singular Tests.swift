@@ -7,9 +7,6 @@ extension `Galerkin Tests` {
 }
 
 extension `Galerkin Tests`.Singular {
-    /// ∫ 1 / |x − p| dA over the triangle (0, 0), (1, 0), (0, 1) from a point p in it: each edge at distance h from
-    /// p, with its ends at signed distances s₁ < s₂ along it from the foot of the perpendicular, gives
-    /// h (asinh(s₂ / h) − asinh(s₁ / h)).
     static func inverseDistance(from p: Point<2, Double>) -> Double {
         let corners = Galerkin.Reference.Triangle.corners(Double.self)
         var sum = 0.0

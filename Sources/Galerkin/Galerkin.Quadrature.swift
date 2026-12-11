@@ -1,14 +1,9 @@
 internal import Numeric
 
 extension Galerkin {
-    /// Points of an `N`-dimensional reference cell and their weights: Σ wᵢ f(pᵢ) is the integral of f over the
-    /// cell, exactly when f is a polynomial of total degree at most `degree`.
-    public struct Quadrature<let N: Int, Scalar: BinaryFloatingPoint> {
-        /// The points, in the reference cell's coordinates (ξ, η) or (ξ, η, ζ).
+    @frozen public struct Quadrature<let N: Int, Scalar: BinaryFloatingPoint> {
         public let points: [Point<N, Scalar>]
-        /// The weight of each point.
         public let weights: [Scalar]
-        /// The highest total degree integrated exactly.
         public let degree: Int
 
         @inlinable
@@ -22,7 +17,6 @@ extension Galerkin {
 }
 
 extension Galerkin.Quadrature {
-    /// Σ wᵢ f(pᵢ).
     @inlinable
     public func integral(_ integrand: (Point<N, Scalar>) -> Scalar) -> Scalar {
         var sum: Scalar = 0
@@ -32,17 +26,11 @@ extension Galerkin.Quadrature {
 }
 
 extension Galerkin.Quadrature where N == 1 {
-    /// The `count`-point Gauss–Legendre rule on [−1, 1], exact for polynomials of degree 2 `count` − 1, its nodes
-    /// ascending.
-    ///
-    /// Each node is the root of the Legendre polynomial Pₙ found by Newton's method from Tricomi's estimate
-    /// cos(π (i + ¾) / (n + ½)), and its weight is 2 / ((1 − x²) Pₙ′(x)²).
     public static func gauss(count: Cardinal) -> (nodes: [Scalar], weights: [Scalar]) {
         precondition(count > .zero, "a Gauss rule has at least one point")
         let count = Int(bitPattern: count)
         var nodes = [Scalar](repeating: 0, count: count)
         var weights = [Scalar](repeating: 0, count: count)
-        /// Pₙ(x) and Pₙ′(x), from P₀ = 1, P₁ = x and (k + 1) Pₖ₊₁ = (2k + 1) x Pₖ − k Pₖ₋₁.
         func legendre(_ x: Scalar) -> (value: Scalar, derivative: Scalar) {
             var previous: Scalar = 1
             var current = x

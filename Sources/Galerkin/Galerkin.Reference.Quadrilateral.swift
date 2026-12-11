@@ -1,16 +1,13 @@
 extension Galerkin.Reference {
-    /// The square [−1, 1] × [−1, 1] with bilinear shape functions, its corners counterclockwise from (−1, −1).
-    public enum Quadrilateral {}
+    @frozen public enum Quadrilateral {}
 }
 
 extension Galerkin.Reference.Quadrilateral {
-    /// The corners, counterclockwise from (−1, −1).
     @inlinable
     public static func corners<Scalar: BinaryFloatingPoint>(_: Scalar.Type = Scalar.self) -> [Point<2, Scalar>] {
         [Point(x: -1, y: -1), Point(x: 1, y: -1), Point(x: 1, y: 1), Point(x: -1, y: 1)]
     }
 
-    /// The bilinear shape functions Nᵢ = ¼ (1 + ξᵢ ξ)(1 + ηᵢ η) and their derivatives at `point` = (ξ, η).
     @inlinable
     public static func shape<Scalar: BinaryFloatingPoint>(at point: Point<2, Scalar>) -> Galerkin.Shape<Scalar> {
         let xi = point.x
@@ -31,8 +28,6 @@ extension Galerkin.Reference.Quadrilateral {
         return Galerkin.Shape(values: values, xi: alongXi, eta: alongEta)
     }
 
-    /// The tensor-product Gauss rule exact for every polynomial of degree `degree` in each of ξ and η, and so for
-    /// every polynomial of total degree `degree`.
     @inlinable
     public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
         degree: Degree,

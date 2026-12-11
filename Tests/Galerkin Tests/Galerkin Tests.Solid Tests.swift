@@ -6,12 +6,10 @@ extension `Galerkin Tests` {
 }
 
 extension `Galerkin Tests`.Solid {
-    /// ∫ ξᵃ ηᵇ ζᶜ over [−1, 1]³.
     static func cube(_ a: Int, _ b: Int, _ c: Int) -> Double {
         `Galerkin Tests`.square(a, b) * (c % 2 == 1 ? 0 : 2 / Double(c + 1))
     }
 
-    /// ∫ ξᵃ ηᵇ ζᶜ over the tetrahedron (0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1): a! b! c! / (a + b + c + 3)!.
     static func tetrahedron(_ a: Int, _ b: Int, _ c: Int) -> Double {
         let f = `Galerkin Tests`.factorial
         return f(a) * f(b) * f(c) / f(a + b + c + 3)
@@ -39,7 +37,6 @@ extension `Galerkin Tests`.Solid {
         return result
     }
 
-    /// A hexahedron with no two faces parallel, its corners in the reference cell's order.
     static let brick: [Point<3, Double>] = [
         Point(x: 0, y: 0, z: 0), Point(x: 2, y: 0.2, z: 0.1), Point(x: 2.3, y: 1.8, z: -0.2),
         Point(x: 0.1, y: 1.5, z: 0),
@@ -143,7 +140,6 @@ extension `Galerkin Tests`.Solid {
     @Test
     func `The determinant integrated over the reference cell is the element's volume`() {
         let rule = Galerkin.Reference.Hexahedron.quadrature(degree: 3, Double.self)
-        // A square frustum, side 2 below and 1 above, height 1.5: h (A₁ + A₂ + √(A₁ A₂)) / 3.
         let frustum = Galerkin.Reference.Hexahedron.corners(Double.self).map {
             let half = $0.z < 0 ? 1.0 : 0.5
             return Point<3, Double>(x: half * $0.x, y: half * $0.y, z: 0.75 * ($0.z + 1))
@@ -152,7 +148,6 @@ extension `Galerkin Tests`.Solid {
             Galerkin.Jacobian.Solid(Galerkin.Reference.Hexahedron.shape(at: $0), corners: frustum).determinant
         }
         #expect(abs(frustumVolume - 1.5 * (4 + 1 + 2) / 3) < 1e-14)
-        // A parallelepiped's volume is |a · (b × c)|.
         let box = Galerkin.Reference.Hexahedron.corners(Double.self).map {
             Point<3, Double>(x: 2 * $0.x + 0.5 * $0.y, y: 3 * $0.y + 0.25 * $0.z, z: 1.5 * $0.z)
         }
@@ -160,7 +155,6 @@ extension `Galerkin Tests`.Solid {
             Galerkin.Jacobian.Solid(Galerkin.Reference.Hexahedron.shape(at: $0), corners: box).determinant
         }
         #expect(abs(boxVolume - 8 * 2 * 3 * 1.5) < 1e-12)
-        // A tetrahedron's volume is a sixth of its edges' triple product.
         let tetrahedron = [
             Point<3, Double>(x: 1, y: 1, z: 1), Point(x: 4, y: 2, z: 1), Point(x: 2, y: 5, z: 1.5),
             Point(x: 1.5, y: 2, z: 4),

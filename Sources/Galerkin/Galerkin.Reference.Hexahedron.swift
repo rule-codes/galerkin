@@ -1,11 +1,8 @@
 extension Galerkin.Reference {
-    /// The cube [−1, 1]³ with trilinear shape functions: its corners are the bottom face ζ = −1 counterclockwise
-    /// from (−1, −1, −1), seen from above, then the top face ζ = 1 in the same order.
-    public enum Hexahedron {}
+    @frozen public enum Hexahedron {}
 }
 
 extension Galerkin.Reference.Hexahedron {
-    /// The corners: (−1, −1, −1), (1, −1, −1), (1, 1, −1), (−1, 1, −1), then the same with ζ = 1.
     @inlinable
     public static func corners<Scalar: BinaryFloatingPoint>(_: Scalar.Type = Scalar.self) -> [Point<3, Scalar>] {
         [
@@ -14,8 +11,6 @@ extension Galerkin.Reference.Hexahedron {
         ]
     }
 
-    /// The trilinear shape functions Nᵢ = ⅛ (1 + ξᵢ ξ)(1 + ηᵢ η)(1 + ζᵢ ζ) and their derivatives at
-    /// `point` = (ξ, η, ζ).
     @inlinable
     public static func shape<Scalar: BinaryFloatingPoint>(at point: Point<3, Scalar>) -> Galerkin.Shape<Scalar> {
         let xi = point.x
@@ -41,8 +36,6 @@ extension Galerkin.Reference.Hexahedron {
         return Galerkin.Shape(values: values, xi: alongXi, eta: alongEta, zeta: alongZeta)
     }
 
-    /// The tensor-product Gauss rule exact for every polynomial of degree `degree` in each of ξ, η and ζ, and so
-    /// for every polynomial of total degree `degree`.
     @inlinable
     public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
         degree: Degree,
