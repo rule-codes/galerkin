@@ -19,5 +19,16 @@
                 Benchmark.consume(Galerkin.Reference.Tetrahedron.quadrature(degree: 3, Swift.Double.self))
             }
         }
+
+        @Test
+        func `Galerkin assembly counted by hand`() {
+            let unknowns = Galerkin.Unknowns(vertices: 2, components: 1)
+            var assembly = Galerkin.Assembly<Swift.Double>(unknowns)
+            assembly.add([2, -1, -1, 2], at: [0, 1])
+            Self.record("Galerkin.Unknowns.init(vertices:components:held:)", expected: 1) {
+                Benchmark.consume(Galerkin.Unknowns(vertices: 2, components: 1))
+            }
+            Self.record("Galerkin.Assembly.matrix", expected: 11) { Benchmark.consume(assembly.matrix) }
+        }
     }
 #endif
