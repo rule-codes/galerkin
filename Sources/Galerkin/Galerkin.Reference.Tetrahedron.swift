@@ -30,6 +30,8 @@ extension Galerkin.Reference.Tetrahedron {
         let third = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt((degree + 2) / 2 + 1)))
         var points: [Point<3, Scalar>] = []
         var weights: [Scalar] = []
+        points.reserveCapacity(first.nodes.count * second.nodes.count * third.nodes.count)
+        weights.reserveCapacity(first.nodes.count * second.nodes.count * third.nodes.count)
         for (w, outer) in zip(third.nodes, third.weights) {
             let c = (1 + w) / 2
             for (v, middle) in zip(second.nodes, second.weights) {

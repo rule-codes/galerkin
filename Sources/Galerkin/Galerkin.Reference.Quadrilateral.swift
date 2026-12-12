@@ -38,6 +38,8 @@ extension Galerkin.Reference.Quadrilateral {
         let line = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt(degree / 2 + 1)))
         var points: [Point<2, Scalar>] = []
         var weights: [Scalar] = []
+        points.reserveCapacity(line.nodes.count * line.nodes.count)
+        weights.reserveCapacity(line.nodes.count * line.nodes.count)
         for (eta, weight) in zip(line.nodes, line.weights) {
             for (xi, other) in zip(line.nodes, line.weights) {
                 points.append(Point(x: xi, y: eta))

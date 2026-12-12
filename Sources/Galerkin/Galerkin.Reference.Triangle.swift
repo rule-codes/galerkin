@@ -28,6 +28,8 @@ extension Galerkin.Reference.Triangle {
         let across = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt((degree + 1) / 2 + 1)))
         var points: [Point<2, Scalar>] = []
         var weights: [Scalar] = []
+        points.reserveCapacity(along.nodes.count * across.nodes.count)
+        weights.reserveCapacity(along.nodes.count * across.nodes.count)
         for (v, weight) in zip(across.nodes, across.weights) {
             let t = (1 + v) / 2
             for (u, other) in zip(along.nodes, along.weights) {
@@ -52,6 +54,8 @@ extension Galerkin.Reference.Triangle {
         let corners = corners(Scalar.self)
         var points: [Point<2, Scalar>] = []
         var weights: [Scalar] = []
+        points.reserveCapacity(3 * rule.points.count)
+        weights.reserveCapacity(3 * rule.points.count)
         for edge in (0..<3) {
             let a = corners[edge]
             let b = corners[(edge + 1) % 3]

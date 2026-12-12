@@ -46,6 +46,8 @@ extension Galerkin.Reference.Hexahedron {
         let line = Galerkin.Quadrature<1, Scalar>.gauss(count: Cardinal(UInt(degree / 2 + 1)))
         var points: [Point<3, Scalar>] = []
         var weights: [Scalar] = []
+        points.reserveCapacity(line.nodes.count * line.nodes.count * line.nodes.count)
+        weights.reserveCapacity(line.nodes.count * line.nodes.count * line.nodes.count)
         for (zeta, outer) in zip(line.nodes, line.weights) {
             for (eta, middle) in zip(line.nodes, line.weights) {
                 for (xi, inner) in zip(line.nodes, line.weights) {
