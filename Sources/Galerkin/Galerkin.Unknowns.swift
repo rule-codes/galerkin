@@ -41,4 +41,3 @@ extension Galerkin.Unknowns {
 }
 
 extension Galerkin.Unknowns: Hashable {}
-extension Galerkin.Unknowns: Sendable {}

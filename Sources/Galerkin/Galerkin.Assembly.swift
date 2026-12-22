@@ -15,9 +15,6 @@ extension Galerkin {
 
 extension Galerkin.Assembly {
     @inlinable
-    public var entries: [Sparse.Symmetric<Scalar>.Entry] { storage }
-
-    @inlinable
     public mutating func add(_ matrix: [Scalar], at corners: [Int]) {
         let components = unknowns.components
         let order = components * corners.count
@@ -52,5 +49,5 @@ extension Galerkin.Assembly {
     }
 }
 
-extension Galerkin.Assembly: Equatable {}
+extension Galerkin.Assembly: Hashable {}
 extension Galerkin.Assembly: Sendable where Scalar: Sendable {}
