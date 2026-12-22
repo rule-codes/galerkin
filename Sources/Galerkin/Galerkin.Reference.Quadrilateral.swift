@@ -5,6 +5,12 @@ extension Galerkin.Reference {
 extension Galerkin.Reference.Quadrilateral {
     @inlinable
     public static func corners<Scalar: BinaryFloatingPoint>(_: Scalar.Type = Scalar.self) -> [Point<2, Scalar>] {
+        let values = cornerValues(Scalar.self)
+        return values.indices.map { values[$0] }
+    }
+
+    @inlinable
+    static func cornerValues<Scalar: BinaryFloatingPoint>(_: Scalar.Type) -> [4 of Point<2, Scalar>] {
         [Point(x: -1, y: -1), Point(x: 1, y: -1), Point(x: 1, y: 1), Point(x: -1, y: 1)]
     }
 
@@ -18,7 +24,9 @@ extension Galerkin.Reference.Quadrilateral {
         values.reserveCapacity(4)
         alongXi.reserveCapacity(4)
         alongEta.reserveCapacity(4)
-        for corner in corners(Scalar.self) {
+        let corners = cornerValues(Scalar.self)
+        for index in corners.indices {
+            let corner = corners[index]
             let a = corner.x
             let b = corner.y
             values.append((1 + a * xi) * (1 + b * eta) / 4)
