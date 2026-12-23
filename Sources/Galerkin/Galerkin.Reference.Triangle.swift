@@ -41,6 +41,7 @@ extension Galerkin.Reference.Triangle {
         return Galerkin.Quadrature(points: points, weights: weights, degree: degree)
     }
 
+    @inlinable
     public static func quadrature<Scalar: BinaryFloatingPoint, Degree: BinaryInteger>(
         degree: Degree,
         around point: Point<2, Scalar>
