@@ -1,3 +1,3 @@
 extension Galerkin {
-    @frozen public enum Reference {}
+    public enum Reference {}
 }

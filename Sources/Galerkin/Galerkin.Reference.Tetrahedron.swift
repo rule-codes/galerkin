@@ -1,5 +1,5 @@
 extension Galerkin.Reference {
-    @frozen public enum Tetrahedron {}
+    public enum Tetrahedron {}
 }
 
 extension Galerkin.Reference.Tetrahedron {

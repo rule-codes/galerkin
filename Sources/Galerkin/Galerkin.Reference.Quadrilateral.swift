@@ -1,5 +1,5 @@
 extension Galerkin.Reference {
-    @frozen public enum Quadrilateral {}
+    public enum Quadrilateral {}
 }
 
 extension Galerkin.Reference.Quadrilateral {

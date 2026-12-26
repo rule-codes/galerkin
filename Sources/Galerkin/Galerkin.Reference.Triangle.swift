@@ -1,5 +1,5 @@
 extension Galerkin.Reference {
-    @frozen public enum Triangle {}
+    public enum Triangle {}
 }
 
 extension Galerkin.Reference.Triangle {

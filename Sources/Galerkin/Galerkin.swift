@@ -1,1 +1,1 @@
-@frozen public enum Galerkin {}
+public enum Galerkin {}
