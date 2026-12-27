@@ -217,7 +217,7 @@ extension `Galerkin Tests`.Assembly {
     }
 
     @Test
-    func `Assembly equals the dense sum of the turned element matrices over the free unknowns`() {
+    func `Assembly equals the dense sum of the turned element matrices over the free unknowns`() throws {
         let columns = 3
         let components = 3
         var elements: [[Int]] = []
@@ -289,7 +289,7 @@ extension `Galerkin Tests`.Assembly {
         #expect(sparse.order == unknowns.count)
         for (r, row) in free.enumerated() {
             for (c, column) in free.enumerated() {
-                let found = sparse[Ordinal(UInt(r)), Ordinal(UInt(c))]
+                let found = try #require(sparse[Ordinal(UInt(r)), Ordinal(UInt(c))])
                 #expect(abs(found - turned[full * row + column]) < 1e-13, "\(r), \(c)")
             }
         }
