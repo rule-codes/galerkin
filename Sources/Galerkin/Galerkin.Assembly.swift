@@ -1,11 +1,11 @@
 extension Galerkin {
-    @frozen public struct Assembly<Scalar: BinaryFloatingPoint> {
-        public let unknowns: Unknowns
-        public let rotations: [Int: Rotation<Scalar>]
+    @frozen public struct Assembly<let Components: Int, Scalar: BinaryFloatingPoint> {
+        public let unknowns: Unknowns<Components>
+        public let rotations: [Int: Rotation<Components, Scalar>]
         @usableFromInline var storage: [Sparse.Symmetric<Scalar>.Entry]
 
         @inlinable
-        public init(_ unknowns: Unknowns, rotations: [Int: Rotation<Scalar>] = [:]) {
+        public init(_ unknowns: Unknowns<Components>, rotations: [Int: Rotation<Components, Scalar>] = [:]) {
             self.unknowns = unknowns
             self.rotations = rotations
             self.storage = []
@@ -15,26 +15,26 @@ extension Galerkin {
 
 extension Galerkin.Assembly {
     @inlinable
-    public mutating func add(_ matrix: [Scalar], at corners: [Int]) {
-        let components = unknowns.components
-        let order = components * corners.count
-        precondition(matrix.count == order * order, "one row and column per component of each corner")
-        var matrix = matrix
-        for (local, vertex) in corners.enumerated() {
-            rotations[vertex]?.turn(&matrix, order: Cardinal(UInt(order)), offset: Ordinal(UInt(components * local)))
-        }
+    public mutating func add(_ matrix: [Scalar], at corners: [Int]) throws(Galerkin.Error) {
         var map: [Ordinal?] = []
-        map.reserveCapacity(order)
+        map.reserveCapacity(corners.count &* Components)
         for vertex in corners {
-            for component in (0..<components) {
-                map.append(unknowns[Ordinal(UInt(vertex)), Ordinal(UInt(component))])
+            guard let numbers = unknowns.row(of: vertex)?.components else { throw .vertex(vertex) }
+            for component in numbers.indices { map.append(numbers[component]) }
+        }
+        let order = map.count
+        guard order.multipliedReportingOverflow(by: order) == (matrix.count, false) else { throw .matrix }
+        var matrix = matrix
+        if !rotations.isEmpty {
+            for (corner, vertex) in corners.enumerated() {
+                rotations[vertex]?.turn(&matrix, order: order, offset: corner &* Components)
             }
         }
-        for a in (0..<order) {
-            guard let row = map[a] else { continue }
+        for (a, row) in map.enumerated() {
+            guard let row else { continue }
             for b in (a..<order) {
                 guard let column = map[b] else { continue }
-                storage.append(Sparse.Symmetric.Entry(row, column, matrix[order * a + b]))
+                storage.append(Sparse.Symmetric.Entry(row, column, matrix[order &* a &+ b]))
             }
         }
     }
@@ -42,7 +42,7 @@ extension Galerkin.Assembly {
     @inlinable
     public var matrix: Sparse.Symmetric<Scalar> {
         do throws(Sparse.Error) {
-            return try Sparse.Symmetric(order: Cardinal(UInt(unknowns.count)), entries: storage)
+            return try Sparse.Symmetric(order: unknowns.count, entries: storage)
         } catch {
             preconditionFailure("every unknown is numbered below the order")
         }

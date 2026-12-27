@@ -37,7 +37,7 @@ extension `Galerkin Tests`.Solid {
         return result
     }
 
-    static let brick: [Point<3, Double>] = [
+    static let brick: [8 of Point<3, Double>] = [
         Point(x: 0, y: 0, z: 0), Point(x: 2, y: 0.2, z: 0.1), Point(x: 2.3, y: 1.8, z: -0.2),
         Point(x: 0.1, y: 1.5, z: 0),
         Point(x: 0.2, y: -0.1, z: 1.4), Point(x: 1.9, y: 0.1, z: 1.7), Point(x: 2.1, y: 2.0, z: 1.5),
@@ -46,8 +46,8 @@ extension `Galerkin Tests`.Solid {
 
     @Test(arguments: 0...9)
     func `The cube's rule integrates every polynomial of its degree exactly`(degree: Int) {
-        let rule = Galerkin.Reference.Hexahedron.quadrature(degree: degree, Double.self)
-        #expect(rule.degree == degree)
+        let rule = Galerkin.Reference.Hexahedron.quadrature(degree: Cardinal(UInt(degree)), Double.self)
+        #expect(rule.degree == Cardinal(UInt(degree)))
         for a in (0...degree) {
             for b in (0...(degree - a)) {
                 for c in (0...(degree - a - b)) {
@@ -60,8 +60,8 @@ extension `Galerkin Tests`.Solid {
 
     @Test(arguments: 0...9)
     func `The tetrahedron's rule integrates every polynomial of its degree exactly`(degree: Int) {
-        let rule = Galerkin.Reference.Tetrahedron.quadrature(degree: degree, Double.self)
-        #expect(rule.degree == degree)
+        let rule = Galerkin.Reference.Tetrahedron.quadrature(degree: Cardinal(UInt(degree)), Double.self)
+        #expect(rule.degree == Cardinal(UInt(degree)))
         for a in (0...degree) {
             for b in (0...(degree - a)) {
                 for c in (0...(degree - a - b)) {
@@ -75,17 +75,18 @@ extension `Galerkin Tests`.Solid {
 
     @Test(arguments: 0...9)
     func `The tetrahedron's points lie inside it and its weights are positive`(degree: Int) {
-        let rule = Galerkin.Reference.Tetrahedron.quadrature(degree: degree, Double.self)
-        for (point, weight) in zip(rule.points, rule.weights) {
+        let rule = Galerkin.Reference.Tetrahedron.quadrature(degree: Cardinal(UInt(degree)), Double.self)
+        for sample in rule.samples {
+            let point = sample.point
             #expect(point.x > 0 && point.y > 0 && point.z > 0 && point.x + point.y + point.z < 1)
-            #expect(weight > 0)
+            #expect(sample.weight > 0)
         }
     }
 
     @Test
     func `The cube's rule is no better than its degree when that is odd`() {
         for count in (1...5) {
-            let rule = Galerkin.Reference.Hexahedron.quadrature(degree: 2 * count - 1, Double.self)
+            let rule = Galerkin.Reference.Hexahedron.quadrature(degree: Cardinal(UInt(2 * count - 1)), Double.self)
             let found = rule.integral { `Galerkin Tests`.power($0.z, 2 * count) }
             #expect(abs(found - Self.cube(0, 0, 2 * count)) > 1e-6)
         }
@@ -95,24 +96,24 @@ extension `Galerkin Tests`.Solid {
     func `The solid shape functions are a partition of unity`() {
         for point in Self.points(64, inTetrahedron: false) {
             let shape = Galerkin.Reference.Hexahedron.shape(at: point)
-            #expect(abs(shape.values.reduce(0, +) - 1) < 1e-15)
-            for derivative in [shape.xi, shape.eta, shape.zeta] { #expect(abs(derivative.reduce(0, +)) < 1e-15) }
+            #expect(abs(shape.values.sum - 1) < 1e-15)
+            for derivative in [shape.xi, shape.eta, shape.zeta] { #expect(abs(derivative.sum) < 1e-15) }
         }
         for point in Self.points(64, inTetrahedron: true) {
             let shape = Galerkin.Reference.Tetrahedron.shape(at: point)
-            #expect(abs(shape.values.reduce(0, +) - 1) < 1e-15)
-            for derivative in [shape.xi, shape.eta, shape.zeta] { #expect(derivative.reduce(0, +) == 0) }
+            #expect(abs(shape.values.sum - 1) < 1e-15)
+            for derivative in [shape.xi, shape.eta, shape.zeta] { #expect(derivative.sum == 0) }
         }
     }
 
     @Test
     func `Each solid shape function is one at its own corner and zero at the others`() {
-        for (index, corner) in Galerkin.Reference.Hexahedron.corners(Double.self).enumerated() {
-            let values = Galerkin.Reference.Hexahedron.shape(at: corner).values
+        for (index, corner) in Galerkin.Reference.Hexahedron.corners(Double.self).array.enumerated() {
+            let values = Galerkin.Reference.Hexahedron.shape(at: corner).values.components.array
             #expect(values == values.indices.map { $0 == index ? 1 : 0 })
         }
-        for (index, corner) in Galerkin.Reference.Tetrahedron.corners(Double.self).enumerated() {
-            let values = Galerkin.Reference.Tetrahedron.shape(at: corner).values
+        for (index, corner) in Galerkin.Reference.Tetrahedron.corners(Double.self).array.enumerated() {
+            let values = Galerkin.Reference.Tetrahedron.shape(at: corner).values.components.array
             #expect(values == values.indices.map { $0 == index ? 1 : 0 })
         }
     }
@@ -120,19 +121,19 @@ extension `Galerkin Tests`.Solid {
     @Test
     func `Solid shape functions reproduce a linear field and its gradient on a distorted element`() {
         let field = { (p: Point<3, Double>) in 3 + 2 * p.x - 5 * p.y + 0.5 * p.z }
-        let values = Self.brick.map(field)
+        let values = Vector(Self.brick).map(field)
         for point in Self.points(16, inTetrahedron: false) {
             let shape = Galerkin.Reference.Hexahedron.shape(at: point)
             let jacobian = Galerkin.Jacobian.Solid(shape, corners: Self.brick)
             #expect(jacobian.determinant > 0)
             let mapped = Point<3, Double>(
-                x: shape.interpolated(Self.brick.map(\.x)),
-                y: shape.interpolated(Self.brick.map(\.y)),
-                z: shape.interpolated(Self.brick.map(\.z))
+                x: shape.interpolated(Vector(Self.brick).map(\.x)),
+                y: shape.interpolated(Vector(Self.brick).map(\.y)),
+                z: shape.interpolated(Vector(Self.brick).map(\.z))
             )
             #expect(abs(shape.interpolated(values) - field(mapped)) < 1e-13)
             let gradients = jacobian.gradients(shape)
-            let g = [gradients.x, gradients.y, gradients.z].map { zip($0, values).reduce(0) { $0 + $1.0 * $1.1 } }
+            let g = [gradients.x, gradients.y, gradients.z].map { $0.dot(values) }
             #expect(abs(g[0] - 2) < 1e-12 && abs(g[1] + 5) < 1e-12 && abs(g[2] - 0.5) < 1e-12)
         }
     }
@@ -140,23 +141,23 @@ extension `Galerkin Tests`.Solid {
     @Test
     func `The determinant integrated over the reference cell is the element's volume`() {
         let rule = Galerkin.Reference.Hexahedron.quadrature(degree: 3, Double.self)
-        let frustum = Galerkin.Reference.Hexahedron.corners(Double.self).map {
+        let frustum = Vector(Galerkin.Reference.Hexahedron.corners(Double.self)).map {
             let half = $0.z < 0 ? 1.0 : 0.5
             return Point<3, Double>(x: half * $0.x, y: half * $0.y, z: 0.75 * ($0.z + 1))
         }
         let frustumVolume = rule.integral {
-            Galerkin.Jacobian.Solid(Galerkin.Reference.Hexahedron.shape(at: $0), corners: frustum).determinant
+            Galerkin.Jacobian.Solid(Galerkin.Reference.Hexahedron.shape(at: $0), corners: frustum.components).determinant
         }
         #expect(abs(frustumVolume - 1.5 * (4 + 1 + 2) / 3) < 1e-14)
-        let box = Galerkin.Reference.Hexahedron.corners(Double.self).map {
+        let box = Vector(Galerkin.Reference.Hexahedron.corners(Double.self)).map {
             Point<3, Double>(x: 2 * $0.x + 0.5 * $0.y, y: 3 * $0.y + 0.25 * $0.z, z: 1.5 * $0.z)
         }
         let boxVolume = rule.integral {
-            Galerkin.Jacobian.Solid(Galerkin.Reference.Hexahedron.shape(at: $0), corners: box).determinant
+            Galerkin.Jacobian.Solid(Galerkin.Reference.Hexahedron.shape(at: $0), corners: box.components).determinant
         }
         #expect(abs(boxVolume - 8 * 2 * 3 * 1.5) < 1e-12)
-        let tetrahedron = [
-            Point<3, Double>(x: 1, y: 1, z: 1), Point(x: 4, y: 2, z: 1), Point(x: 2, y: 5, z: 1.5),
+        let tetrahedron: [4 of Point<3, Double>] = [
+            Point(x: 1, y: 1, z: 1), Point(x: 4, y: 2, z: 1), Point(x: 2, y: 5, z: 1.5),
             Point(x: 1.5, y: 2, z: 4),
         ]
         let found = Galerkin.Reference.Tetrahedron.quadrature(degree: 0, Double.self).integral {

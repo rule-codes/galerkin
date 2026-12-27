@@ -15,47 +15,31 @@ extension Galerkin.Jacobian {
 
 extension Galerkin.Jacobian.Solid {
     @inlinable
-    public init(_ shape: Galerkin.Shape<Scalar>, corners: [Point<3, Scalar>]) {
-        precondition(corners.count == shape.count, "one corner per shape function")
-        precondition(shape.zeta.count == shape.count, "a solid cell's shape")
-        var xi = Vector<3, Scalar>.zero
-        var eta = Vector<3, Scalar>.zero
-        var zeta = Vector<3, Scalar>.zero
-        for index in corners.indices {
-            let corner = corners[index].coordinates
-            xi += corner.scaled(by: shape.xi[index])
-            eta += corner.scaled(by: shape.eta[index])
-            zeta += corner.scaled(by: shape.zeta[index])
+    public init<let Count: Int>(_ shape: Galerkin.Shape<3, Count, Scalar>, corners: [Count of Point<3, Scalar>]) {
+        let x = Vector(corners).map { $0.x }
+        let y = Vector(corners).map { $0.y }
+        let z = Vector(corners).map { $0.z }
+        func row(_ slopes: Vector<Count, Scalar>) -> Vector<3, Scalar> {
+            Vector(x: slopes.dot(x), y: slopes.dot(y), z: slopes.dot(z))
         }
-        self.init(xi: xi, eta: eta, zeta: zeta)
+        self.init(xi: row(shape.xi), eta: row(shape.eta), zeta: row(shape.zeta))
     }
 
     @inlinable
     public var determinant: Scalar { xi.dot(eta.cross(zeta)) }
 
     @inlinable
-    public func cartesian(xi a: Scalar, eta b: Scalar, zeta c: Scalar) -> (x: Scalar, y: Scalar, z: Scalar) {
-        let sum = eta.cross(zeta).scaled(by: a) + zeta.cross(xi).scaled(by: b) + xi.cross(eta).scaled(by: c)
+    public func gradients<let Count: Int>(
+        _ shape: Galerkin.Shape<3, Count, Scalar>
+    ) -> (x: Vector<Count, Scalar>, y: Vector<Count, Scalar>, z: Vector<Count, Scalar>) {
+        let a = eta.cross(zeta)
+        let b = zeta.cross(xi)
+        let c = xi.cross(eta)
         let det = determinant
-        return (sum.x / det, sum.y / det, sum.z / det)
-    }
-
-    @inlinable
-    public func gradients(_ shape: Galerkin.Shape<Scalar>) -> (x: [Scalar], y: [Scalar], z: [Scalar]) {
-        precondition(shape.zeta.count == shape.count, "a solid cell's shape")
-        var x: [Scalar] = []
-        var y: [Scalar] = []
-        var z: [Scalar] = []
-        x.reserveCapacity(shape.count)
-        y.reserveCapacity(shape.count)
-        z.reserveCapacity(shape.count)
-        for index in (0..<shape.count) {
-            let gradient = cartesian(xi: shape.xi[index], eta: shape.eta[index], zeta: shape.zeta[index])
-            x.append(gradient.x)
-            y.append(gradient.y)
-            z.append(gradient.z)
+        func along(_ a: Scalar, _ b: Scalar, _ c: Scalar) -> Vector<Count, Scalar> {
+            (shape.xi.scaled(by: a) + shape.eta.scaled(by: b) + shape.zeta.scaled(by: c)).divided(by: det)
         }
-        return (x, y, z)
+        return (along(a.x, b.x, c.x), along(a.y, b.y, c.y), along(a.z, b.z, c.z))
     }
 }
 

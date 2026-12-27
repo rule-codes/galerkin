@@ -29,10 +29,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Galerkin` (enum)
 - `Galerkin.Assembly` (struct)
+- `Galerkin.Error` (enum)
 - `Galerkin.Jacobian` (struct)
 - `Galerkin.Jacobian.Solid` (struct)
 - `Galerkin.Jacobian.Surface` (struct)
 - `Galerkin.Quadrature` (struct)
+- `Galerkin.Quadrature.Sample` (struct)
 - `Galerkin.Reference` (enum)
 - `Galerkin.Reference.Hexahedron` (enum)
 - `Galerkin.Reference.Quadrilateral` (enum)

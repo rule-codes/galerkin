@@ -31,6 +31,14 @@ extension `Galerkin Tests` {
     }
 }
 
+extension InlineArray {
+    var array: [Element] { indices.map { self[$0] } }
+}
+
+extension Vector where Scalar == Double {
+    var sum: Double { components.array.reduce(0, +) }
+}
+
 extension `Galerkin Tests` {
     @Suite struct Quadrature {}
 }
@@ -38,8 +46,8 @@ extension `Galerkin Tests` {
 extension `Galerkin Tests`.Quadrature {
     @Test(arguments: 0...11)
     func `The square's rule integrates every polynomial of its degree exactly`(degree: Int) {
-        let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: degree, Double.self)
-        #expect(rule.degree == degree)
+        let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: Cardinal(UInt(degree)), Double.self)
+        #expect(rule.degree == Cardinal(UInt(degree)))
         for a in (0...degree) {
             for b in (0...(degree - a)) {
                 let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
@@ -51,8 +59,8 @@ extension `Galerkin Tests`.Quadrature {
 
     @Test(arguments: 0...11)
     func `The triangle's rule integrates every polynomial of its degree exactly`(degree: Int) {
-        let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, Double.self)
-        #expect(rule.degree == degree)
+        let rule = Galerkin.Reference.Triangle.quadrature(degree: Cardinal(UInt(degree)), Double.self)
+        #expect(rule.degree == Cardinal(UInt(degree)))
         for a in (0...degree) {
             for b in (0...(degree - a)) {
                 let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
@@ -64,33 +72,46 @@ extension `Galerkin Tests`.Quadrature {
 
     @Test(arguments: 0...11)
     func `The triangle's points lie inside it and its weights are positive`(degree: Int) {
-        let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, Double.self)
-        for (point, weight) in zip(rule.points, rule.weights) {
+        let rule = Galerkin.Reference.Triangle.quadrature(degree: Cardinal(UInt(degree)), Double.self)
+        for sample in rule.samples {
+            let point = sample.point
             #expect(point.x > 0 && point.y > 0 && point.x + point.y < 1)
-            #expect(weight > 0)
+            #expect(sample.weight > 0)
         }
     }
 
     @Test
     func `The square's rule is no better than its degree when that is odd`() {
         for count in (1...6) {
-            let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 2 * count - 1, Double.self)
+            let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: Cardinal(UInt(2 * count - 1)), Double.self)
             let found = rule.integral { `Galerkin Tests`.power($0.x, 2 * count) }
             #expect(abs(found - `Galerkin Tests`.square(2 * count, 0)) > 1e-6)
         }
     }
 
+    @Test(arguments: 0...9)
+    func `Each rule has the fewest points its lines need`(degree: Int) {
+        let asked = Cardinal(UInt(degree))
+        let (even, odd, next) = (degree / 2 + 1, (degree + 1) / 2 + 1, degree / 2 + 2)
+        #expect(Galerkin.Quadrature<1, Double>.gauss(degree: asked).samples.count == even)
+        #expect(Galerkin.Quadrature<1, Double>.gauss(degree: asked).degree == asked)
+        #expect(Galerkin.Reference.Quadrilateral.quadrature(degree: asked, Double.self).samples.count == even * even)
+        #expect(Galerkin.Reference.Hexahedron.quadrature(degree: asked, Double.self).samples.count == even * even * even)
+        #expect(Galerkin.Reference.Triangle.quadrature(degree: asked, Double.self).samples.count == even * odd)
+        #expect(Galerkin.Reference.Tetrahedron.quadrature(degree: asked, Double.self).samples.count == even * odd * next)
+    }
+
     @Test
     func `Gauss nodes and weights match the closed forms`() {
-        let two = Galerkin.Quadrature<1, Double>.gauss(count: Cardinal(2))
-        #expect(abs(two.nodes[1] - 1 / 3.0.squareRoot()) < 1e-15 && two.nodes[0] == -two.nodes[1])
-        #expect(two.weights.allSatisfy { abs($0 - 1) < 1e-15 })
-        let three = Galerkin.Quadrature<1, Double>.gauss(count: Cardinal(3))
-        #expect(three.nodes[1] == 0)
-        #expect(abs(three.nodes[2] - 0.6.squareRoot()) < 1e-15)
-        #expect(abs(three.weights[1] - 8 / 9.0) < 1e-15 && abs(three.weights[2] - 5 / 9.0) < 1e-15)
-        let float = Galerkin.Quadrature<1, Float>.gauss(count: Cardinal(3))
-        #expect(abs(float.nodes[2] - Float(0.6).squareRoot()) < 1e-6)
+        let two = Galerkin.Quadrature<1, Double>.gauss(degree: 3).samples
+        #expect(two.count == 2 && abs(two[1].point.x - 1 / 3.0.squareRoot()) < 1e-15 && two[0].point.x == -two[1].point.x)
+        #expect(two.allSatisfy { abs($0.weight - 1) < 1e-15 })
+        let three = Galerkin.Quadrature<1, Double>.gauss(degree: 5).samples
+        #expect(three.count == 3 && three[1].point.x == 0)
+        #expect(abs(three[2].point.x - 0.6.squareRoot()) < 1e-15)
+        #expect(abs(three[1].weight - 8 / 9.0) < 1e-15 && abs(three[2].weight - 5 / 9.0) < 1e-15)
+        let float = Galerkin.Quadrature<1, Float>.gauss(degree: 4).samples
+        #expect(abs(float[2].point.x - Float(0.6).squareRoot()) < 1e-6)
     }
 }
 
@@ -117,9 +138,9 @@ extension `Galerkin Tests`.Shape {
     func `The square's shape functions are a partition of unity`() {
         for point in Self.points(64, inTriangle: false) {
             let shape = Galerkin.Reference.Quadrilateral.shape(at: point)
-            #expect(abs(shape.values.reduce(0, +) - 1) < 1e-15)
-            #expect(abs(shape.xi.reduce(0, +)) < 1e-15)
-            #expect(abs(shape.eta.reduce(0, +)) < 1e-15)
+            #expect(abs(shape.values.sum - 1) < 1e-15)
+            #expect(abs(shape.xi.sum) < 1e-15)
+            #expect(abs(shape.eta.sum) < 1e-15)
         }
     }
 
@@ -127,52 +148,80 @@ extension `Galerkin Tests`.Shape {
     func `The triangle's shape functions are a partition of unity`() {
         for point in Self.points(64, inTriangle: true) {
             let shape = Galerkin.Reference.Triangle.shape(at: point)
-            #expect(abs(shape.values.reduce(0, +) - 1) < 1e-15)
-            #expect(shape.xi.reduce(0, +) == 0)
-            #expect(shape.eta.reduce(0, +) == 0)
+            #expect(abs(shape.values.sum - 1) < 1e-15)
+            #expect(shape.xi.sum == 0)
+            #expect(shape.eta.sum == 0)
         }
     }
 
     @Test
     func `Each shape function is one at its own corner and zero at the others`() {
-        let square = Galerkin.Reference.Quadrilateral.corners(Double.self)
+        let square = Galerkin.Reference.Quadrilateral.corners(Double.self).array
         for (index, corner) in square.enumerated() {
-            let values = Galerkin.Reference.Quadrilateral.shape(at: corner).values
+            let values = Galerkin.Reference.Quadrilateral.shape(at: corner).values.components.array
             #expect(values == values.indices.map { $0 == index ? 1 : 0 })
         }
-        let triangle = Galerkin.Reference.Triangle.corners(Double.self)
+        let triangle = Galerkin.Reference.Triangle.corners(Double.self).array
         for (index, corner) in triangle.enumerated() {
-            let values = Galerkin.Reference.Triangle.shape(at: corner).values
+            let values = Galerkin.Reference.Triangle.shape(at: corner).values.components.array
             #expect(values == values.indices.map { $0 == index ? 1 : 0 })
         }
     }
 
     @Test
+    func `The corners of the reference cells stand in the order of their shape functions`() {
+        #expect(
+            Galerkin.Reference.Quadrilateral.corners(Double.self).array
+                == [Point(x: -1, y: -1), Point(x: 1, y: -1), Point(x: 1, y: 1), Point(x: -1, y: 1)]
+        )
+        #expect(
+            Galerkin.Reference.Triangle.corners(Double.self).array == [Point(x: 0, y: 0), Point(x: 1, y: 0), Point(x: 0, y: 1)]
+        )
+        #expect(
+            Galerkin.Reference.Tetrahedron.corners(Double.self).array
+                == [Point(x: 0, y: 0, z: 0), Point(x: 1, y: 0, z: 0), Point(x: 0, y: 1, z: 0), Point(x: 0, y: 0, z: 1)]
+        )
+        #expect(
+            Galerkin.Reference.Hexahedron.corners(Double.self).array
+                == [
+                    Point(x: -1, y: -1, z: -1), Point(x: 1, y: -1, z: -1), Point(x: 1, y: 1, z: -1),
+                    Point(x: -1, y: 1, z: -1), Point(x: -1, y: -1, z: 1), Point(x: 1, y: -1, z: 1),
+                    Point(x: 1, y: 1, z: 1), Point(x: -1, y: 1, z: 1),
+                ]
+        )
+    }
+
+    @Test
     func `Shape functions reproduce a linear field and its gradient on a distorted element`() {
-        let corners = [
-            Point<2, Double>(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1),
+        let corners: [4 of Point<2, Double>] = [
+            Point(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1),
         ]
         let field = { (p: Point<2, Double>) in 3 + 2 * p.x - 5 * p.y }
-        let values = corners.map(field)
+        let values = Vector(corners).map(field)
         for point in Self.points(16, inTriangle: false) {
             let shape = Galerkin.Reference.Quadrilateral.shape(at: point)
             let jacobian = Galerkin.Jacobian(shape, corners: corners)
             #expect(jacobian.determinant > 0)
             let mapped = Point<2, Double>(
-                x: shape.interpolated(corners.map(\.x)),
-                y: shape.interpolated(corners.map(\.y))
+                x: shape.interpolated(Vector(corners).map(\.x)),
+                y: shape.interpolated(Vector(corners).map(\.y))
             )
             #expect(abs(shape.interpolated(values) - field(mapped)) < 1e-13)
             let gradients = jacobian.gradients(shape)
-            let gx = zip(gradients.x, values).reduce(0) { $0 + $1.0 * $1.1 }
-            let gy = zip(gradients.y, values).reduce(0) { $0 + $1.0 * $1.1 }
+            for index in (0..<4) {
+                let slope = jacobian.cartesian(xi: shape.xi.components[index], eta: shape.eta.components[index])
+                #expect(abs(slope.x - gradients.x.components[index]) < 1e-15)
+                #expect(abs(slope.y - gradients.y.components[index]) < 1e-15)
+            }
+            let gx = gradients.x.dot(values)
+            let gy = gradients.y.dot(values)
             #expect(abs(gx - 2) < 1e-12 && abs(gy + 5) < 1e-12)
         }
     }
 
     @Test
     func `The determinant integrated over the reference cell is the element's area`() {
-        let quad = [Point<2, Double>(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1)]
+        let quad: [4 of Point<2, Double>] = [Point(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1)]
         var shoelace = 0.0
         for i in (0..<4) { shoelace += quad[i].x * quad[(i + 1) % 4].y - quad[(i + 1) % 4].x * quad[i].y }
         let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 2, Double.self)
@@ -180,7 +229,7 @@ extension `Galerkin Tests`.Shape {
             Galerkin.Jacobian(Galerkin.Reference.Quadrilateral.shape(at: $0), corners: quad).determinant
         }
         #expect(abs(area - shoelace / 2) < 1e-14)
-        let triangle = [Point<2, Double>(x: 1, y: 1), Point(x: 4, y: 2), Point(x: 2, y: 5)]
+        let triangle: [3 of Point<2, Double>] = [Point(x: 1, y: 1), Point(x: 4, y: 2), Point(x: 2, y: 5)]
         let found = Galerkin.Reference.Triangle.quadrature(degree: 0, Double.self).integral {
             Galerkin.Jacobian(Galerkin.Reference.Triangle.shape(at: $0), corners: triangle).determinant
         }
@@ -195,7 +244,7 @@ extension `Galerkin Tests` {
 extension `Galerkin Tests`.Assembly {
     @Test
     func `Unknowns are numbered vertex by vertex, skipping the held ones`() {
-        let unknowns = Galerkin.Unknowns(vertices: Cardinal(3), components: Cardinal(2), held: [0: [1], 2: [0, 1]])
+        let unknowns = Galerkin.Unknowns<2>(vertices: Cardinal(3), held: [0: [1], 2: [0, 1]])
         #expect(unknowns.count == 3)
         #expect(unknowns.vertices == 3)
         func number(_ vertex: UInt, _ component: UInt) -> Ordinal? { unknowns[Ordinal(vertex), Ordinal(component)] }
@@ -229,16 +278,16 @@ extension `Galerkin Tests`.Assembly {
         }
         let vertices = 3 * (columns + 1)
         let held: [Int: Set<Int>] = [0: [0, 1, 2], 1: [0], 5: [0, 2], 11: [1]]
-        let rotations: [Int: Galerkin.Rotation<Double>] = [
-            1: Galerkin.Rotation(Ordinal(1), Ordinal(2), along: (x: 3, y: 4)),
-            6: Galerkin.Rotation(Ordinal(0), Ordinal(2), along: (x: -1, y: 2)),
-            11: Galerkin.Rotation(Ordinal(1), Ordinal(2), along: (x: 0.6, y: -0.8)),
+        let rotations: [Int: Galerkin.Rotation<3, Double>] = [
+            1: try Galerkin.Rotation(Ordinal(1), Ordinal(2), along: (x: 3, y: 4)),
+            6: try Galerkin.Rotation(Ordinal(0), Ordinal(2), along: (x: -1, y: 2)),
+            11: try Galerkin.Rotation(Ordinal(1), Ordinal(2), along: (x: 0.6, y: -0.8)),
         ]
-        let unknowns = Galerkin.Unknowns(vertices: Cardinal(UInt(vertices)), components: Cardinal(UInt(components)), held: held)
+        let unknowns = Galerkin.Unknowns<3>(vertices: Cardinal(UInt(vertices)), held: held)
         var assembly = Galerkin.Assembly(unknowns, rotations: rotations)
         var stream = `Galerkin Tests`.Stream(state: 42)
         let matrices = elements.map { _ in Self.symmetric(4 * components, &stream) }
-        for (corners, matrix) in zip(elements, matrices) { assembly.add(matrix, at: corners) }
+        for (corners, matrix) in zip(elements, matrices) { try assembly.add(matrix, at: corners) }
         let sparse = assembly.matrix
 
         let full = vertices * components
@@ -286,7 +335,7 @@ extension `Galerkin Tests`.Assembly {
             }
         }
         #expect(sparse.order == free.count)
-        #expect(sparse.order == unknowns.count)
+        #expect(Cardinal(UInt(sparse.order)) == unknowns.count)
         for (r, row) in free.enumerated() {
             for (c, column) in free.enumerated() {
                 let found = try #require(sparse[Ordinal(UInt(r)), Ordinal(UInt(c))])
@@ -296,11 +345,15 @@ extension `Galerkin Tests`.Assembly {
     }
 
     @Test
-    func `Turning a component by the identity frame changes nothing`() {
+    func `Turning a component by the identity frame changes nothing`() throws {
         var stream = `Galerkin Tests`.Stream(state: 3)
         let matrix = Self.symmetric(6, &stream)
-        var turned = matrix
-        Galerkin.Rotation(Ordinal(0), Ordinal(1), along: (x: 2, y: 0)).turn(&turned, order: Cardinal(6), offset: Ordinal(3))
-        #expect(turned == matrix)
+        let unknowns = Galerkin.Unknowns<3>(vertices: 2)
+        let rotation = try Galerkin.Rotation<3, Double>(0, 1, along: (x: 2, y: 0))
+        var straight = Galerkin.Assembly<3, Double>(unknowns)
+        var turned = Galerkin.Assembly(unknowns, rotations: [1: rotation])
+        try straight.add(matrix, at: [0, 1])
+        try turned.add(matrix, at: [0, 1])
+        #expect(turned.matrix == straight.matrix)
     }
 }

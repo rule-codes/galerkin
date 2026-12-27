@@ -37,8 +37,8 @@ extension `Galerkin Tests`.Singular {
     @Test(arguments: 0...8)
     func `The rule around a point integrates every polynomial of its degree exactly`(degree: Int) {
         for point in Self.singular {
-            let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, around: point)
-            #expect(rule.degree == degree)
+            let rule = Galerkin.Reference.Triangle.quadrature(degree: Cardinal(UInt(degree)), around: point)
+            #expect(rule.degree == Cardinal(UInt(degree)))
             for a in (0...degree) {
                 for b in (0...(degree - a)) {
                     let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
@@ -54,7 +54,7 @@ extension `Galerkin Tests`.Singular {
         for point in Self.singular {
             let exact = Self.inverseDistance(from: point)
             var errors: [Double] = []
-            for degree in [4, 12, 24] {
+            for degree in [4, 12, 24] as [Cardinal] {
                 let rule = Galerkin.Reference.Triangle.quadrature(degree: degree, around: point)
                 let found = rule.integral { x in
                     1 / ((x.x - point.x) * (x.x - point.x) + (x.y - point.y) * (x.y - point.y)).squareRoot()
@@ -70,10 +70,35 @@ extension `Galerkin Tests`.Singular {
     func `The rule around a point keeps its points in the triangle and its weights positive`() {
         for point in Self.singular {
             let rule = Galerkin.Reference.Triangle.quadrature(degree: 6, around: point)
-            for (x, weight) in zip(rule.points, rule.weights) {
+            for sample in rule.samples {
+                let x = sample.point
                 #expect(x.x >= 0 && x.y >= 0 && x.x + x.y <= 1 + 1e-15)
-                #expect(weight > 0)
+                #expect(sample.weight > 0)
             }
         }
+    }
+
+    @Test(arguments: 0...8)
+    func `The rule around a point outside the triangle integrates every polynomial of its degree exactly`(degree: Int) {
+        for point in [Point(x: 0.9, y: 0.6), Point(x: -0.5, y: 0.2), Point(x: 0.3, y: -0.7)] as [Point<2, Double>] {
+            let rule = Galerkin.Reference.Triangle.quadrature(degree: Cardinal(UInt(degree)), around: point)
+            for a in (0...degree) {
+                for b in (0...(degree - a)) {
+                    let found = rule.integral { `Galerkin Tests`.power($0.x, a) * `Galerkin Tests`.power($0.y, b) }
+                    #expect(abs(found - `Galerkin Tests`.triangle(a, b)) < 1e-12, "around \(point), ξ^\(a) η^\(b)")
+                }
+            }
+        }
+    }
+
+    @Test
+    func `The rule around a point leaves out the parts without area`() {
+        let whole = Galerkin.Reference.Triangle.quadrature(degree: 2, Double.self).samples.count
+        func parts(_ point: Point<2, Double>) -> Int {
+            Galerkin.Reference.Triangle.quadrature(degree: 2, around: point).samples.count / whole
+        }
+        #expect(parts(Point(x: 0.25, y: 0.25)) == 3)
+        #expect(parts(Point(x: 0.5, y: 0)) == 2)
+        #expect(parts(Point(x: 0, y: 0)) == 1)
     }
 }

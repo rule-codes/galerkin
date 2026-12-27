@@ -1,0 +1,324 @@
+[
+  {
+    "place": "Sources/Galerkin/Galerkin.Assembly.swift add index",
+    "digest": "3b9ba73e31d39014-64f18d6a41d06995",
+    "claim": "safe",
+    "reason": "The guard above throws unless matrix.count is order * order without overflow, and order is map.count. a comes from map.enumerated() and b from a..<order, so both are below order and order * a + b is below matrix.count.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Assembly.swift matrix precondition",
+    "digest": "fe4d2eaa23070e22-510272e096119014",
+    "claim": "safe",
+    "reason": "Sparse.Symmetric's initializer throws when the order does not fit in Int or an entry names an unknown at or past the order. Galerkin.Unknowns.init counts one unknown for each number it stores in an array, so the count fits, and gives each the count before it, so every number is below count. Galerkin.Assembly.add alone writes storage, with numbers of the same unknowns, which is a let.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift init call",
+    "digest": "ed75f0e8443af490-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift init call",
+    "digest": "c0cdd8d44e5f343e-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift init call",
+    "digest": "e8b11212e5e58677-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift determinant call",
+    "digest": "d0108545d1e72bda-8f830e99bb1ebd7e",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift determinant call",
+    "digest": "9ee294430463b173-8f830e99bb1ebd7e",
+    "claim": "safe",
+    "reason": "cross(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "7f131def8bb55d9a-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "cross(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "56aad19eb83afaff-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "cross(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "fc459719b3c4740f-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "cross(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "3f1864e40a651697-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "910b689db49d40e9-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "The sum of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "601db1f8ef7dfe2e-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "The sum of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "d188cb8d05d5f334-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Solid.swift gradients call",
+    "digest": "8b5a30b64ad9b70a-cca0c83dd6b88bb8",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Surface.swift init call",
+    "digest": "9e857bab1a6083b1-b13c2e11571b48ff",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Surface.swift init call",
+    "digest": "ae5d10b255277efa-b13c2e11571b48ff",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Surface.swift init call",
+    "digest": "b64fdc98bbf4c0d9-b13c2e11571b48ff",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.Surface.swift normal call",
+    "digest": "df5f8935528299d3-fc4e9d0c018ab3df",
+    "claim": "safe",
+    "reason": "cross(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift init call",
+    "digest": "31ca88865eb940d7-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift init call",
+    "digest": "362c11a2524238c4-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift init call",
+    "digest": "35aeccb741fc3581-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift init call",
+    "digest": "a8d5e7cf9a36bf22-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift gradients call",
+    "digest": "b225e8fb4f35cfcc-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift gradients call",
+    "digest": "071abed075c1b88e-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "The difference of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift gradients call",
+    "digest": "1421a526c87d0673-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift gradients call",
+    "digest": "dda2eaba58433c7f-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift gradients call",
+    "digest": "fa012ef9f4410fa9-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "The difference of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Jacobian.swift gradients call",
+    "digest": "79e406a2ac180ecc-12f6ab50fea1766b",
+    "claim": "safe",
+    "reason": "scaled(by:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Jacobian declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Quadrature.swift unit arithmetic",
+    "digest": "8a839767799abca9-c5258c3c12b77bca",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point addition takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Hexahedron.swift shape arithmetic",
+    "digest": "682bd288b1282744-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point addition takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Hexahedron.swift shape arithmetic",
+    "digest": "088c2d17230e0a63-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point addition takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Hexahedron.swift shape arithmetic",
+    "digest": "a53b3c52f2d10151-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point addition takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Quadrilateral.swift shape arithmetic",
+    "digest": "dbedab47a981e998-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point addition takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Quadrilateral.swift shape arithmetic",
+    "digest": "1bfdee631550a0d7-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point addition takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Tetrahedron.swift shape arithmetic",
+    "digest": "ef0c5048aaf47ecc-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point subtraction takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Tetrahedron.swift quadrature arithmetic",
+    "digest": "d2327bea697f6fda-9f5a18d831e2fe8f",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point subtraction takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Tetrahedron.swift quadrature arithmetic",
+    "digest": "b0a37fd679b04018-9f5a18d831e2fe8f",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point subtraction takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Triangle.swift shape arithmetic",
+    "digest": "85fa1f78984eb8f5-06d49986e4be14ee",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point subtraction takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Triangle.swift quadrature arithmetic",
+    "digest": "9ff3bc522308b8ad-9f5a18d831e2fe8f",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point subtraction takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Reference.Triangle.swift quadrature arithmetic",
+    "digest": "dcbc62d16f761bc0-9f5a18d831e2fe8f",
+    "claim": "safe",
+    "reason": "The operands are of the type Scalar, which this declaration constrains to BinaryFloatingPoint: a floating-point subtraction takes every pair of values and rounds, gives an infinity or gives NaN. Its constant is the literal 1, which every binary floating-point type holds exactly.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Rotation.swift turn index",
+    "digest": "b58c0ec45c934ea9-74df1eee22499d5b",
+    "claim": "safe",
+    "reason": "Galerkin.Assembly.add alone reaches this, through turn(_:order:offset:), after its guard that matrix.count is order * order. offset is a corner's place times Components and order is Components for each corner; Galerkin.Rotation.init lets only first and second below Components through. So the row, the column and the line are below order, and the place, order times one plus the other, is below matrix.count.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Rotation.swift turn index",
+    "digest": "a49c62dceeacb797-74df1eee22499d5b",
+    "claim": "safe",
+    "reason": "Galerkin.Assembly.add alone reaches this, through turn(_:order:offset:), after its guard that matrix.count is order * order. offset is a corner's place times Components and order is Components for each corner; Galerkin.Rotation.init lets only first and second below Components through. So the row, the column and the line are below order, and the place, order times one plus the other, is below matrix.count.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Shape.swift interpolated call",
+    "digest": "68394e21ea765d4d-b48444f1f7daa81c",
+    "claim": "safe",
+    "reason": "dot(_:) of Vector stops only where the arithmetic of its scalar stops, which an integer does when the result does not fit. The scalar here is Scalar, which Galerkin.Shape declares as BinaryFloatingPoint: a floating-point result that is too large is infinite, and nothing stops.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Assembly.swift Galerkin.Assembly.matrix unrun",
+    "digest": "8f00778351859717",
+    "claim": "unreachable",
+    "reason": "No input reaches the catch: Sparse.Symmetric's initializer throws only when the order does not fit in Int or an entry names an unknown at or past the order. Galerkin.Unknowns.init counts one unknown for each number it stores in an array and gives each the count before it, and Galerkin.Assembly.add alone writes storage, with numbers of the same unknowns. The compiler asks for the catch, for the initializer is declared to throw.",
+    "writer": 9700
+  },
+  {
+    "place": "Sources/Galerkin/Galerkin.Assembly.swift Galerkin.Assembly.matrix unrun",
+    "digest": "9585fb45e140ebd0",
+    "claim": "unreachable",
+    "reason": "No input reaches the end of the property, behind the catch: Sparse.Symmetric's initializer throws only when the order does not fit in Int or an entry names an unknown at or past the order. Galerkin.Unknowns.init counts one unknown for each number it stores in an array and gives each the count before it, and Galerkin.Assembly.add alone writes storage, with numbers of the same unknowns. The compiler asks for the catch, for the initializer is declared to throw.",
+    "writer": 9700
+  }
+]

@@ -13,19 +13,13 @@ extension Galerkin {
 
 extension Galerkin.Jacobian {
     @inlinable
-    public init(_ shape: Galerkin.Shape<Scalar>, corners: [Point<2, Scalar>]) {
-        precondition(corners.count == shape.count, "one corner per shape function")
-        var xXi: Scalar = 0
-        var yXi: Scalar = 0
-        var xEta: Scalar = 0
-        var yEta: Scalar = 0
-        for index in corners.indices {
-            xXi += shape.xi[index] * corners[index].x
-            yXi += shape.xi[index] * corners[index].y
-            xEta += shape.eta[index] * corners[index].x
-            yEta += shape.eta[index] * corners[index].y
-        }
-        self.init(xi: Vector(x: xXi, y: yXi), eta: Vector(x: xEta, y: yEta))
+    public init<let Count: Int>(_ shape: Galerkin.Shape<2, Count, Scalar>, corners: [Count of Point<2, Scalar>]) {
+        let x = Vector(corners).map { $0.x }
+        let y = Vector(corners).map { $0.y }
+        self.init(
+            xi: Vector(x: shape.xi.dot(x), y: shape.xi.dot(y)),
+            eta: Vector(x: shape.eta.dot(x), y: shape.eta.dot(y))
+        )
     }
 
     @inlinable
@@ -38,17 +32,14 @@ extension Galerkin.Jacobian {
     }
 
     @inlinable
-    public func gradients(_ shape: Galerkin.Shape<Scalar>) -> (x: [Scalar], y: [Scalar]) {
-        var x: [Scalar] = []
-        var y: [Scalar] = []
-        x.reserveCapacity(shape.count)
-        y.reserveCapacity(shape.count)
-        for index in (0..<shape.count) {
-            let gradient = cartesian(xi: shape.xi[index], eta: shape.eta[index])
-            x.append(gradient.x)
-            y.append(gradient.y)
-        }
-        return (x, y)
+    public func gradients<let Count: Int>(
+        _ shape: Galerkin.Shape<2, Count, Scalar>
+    ) -> (x: Vector<Count, Scalar>, y: Vector<Count, Scalar>) {
+        let det = determinant
+        return (
+            (shape.xi.scaled(by: eta.y) - shape.eta.scaled(by: xi.y)).divided(by: det),
+            (shape.eta.scaled(by: xi.x) - shape.xi.scaled(by: eta.x)).divided(by: det)
+        )
     }
 }
 

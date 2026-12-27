@@ -6,14 +6,14 @@ extension `Galerkin Tests` {
 }
 
 extension `Galerkin Tests`.Surface {
-    static let flat = [Point<2, Double>(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1)]
+    static let flat: [4 of Point<2, Double>] = [Point(x: 0, y: 0), Point(x: 2, y: 0.3), Point(x: 1.7, y: 1.6), Point(x: -0.2, y: 1.1)]
 
-    static let tilted: [Point<3, Double>] = {
+    static let tilted: [4 of Point<3, Double>] = {
         let (ca, sa, cb, sb) = (0.6, 0.8, 5.0 / 13, 12.0 / 13)
-        return flat.map { p in
+        return Vector(flat).map { p in
             let (x, y, z) = (p.x, p.y * ca, p.y * sa)
             return Point(x: x * cb + z * sb + 0.3, y: y - 0.2, z: -x * sb + z * cb + 1)
-        }
+        }.components
     }()
 
     @Test
@@ -28,7 +28,7 @@ extension `Galerkin Tests`.Surface {
             shoelace += a.x * b.y - b.x * a.y
         }
         #expect(abs(area - shoelace / 2) < 1e-13, "\(area)")
-        let triangle = [Point<3, Double>(x: 1, y: 1, z: 0), Point(x: 4, y: 2, z: 0), Point(x: 2, y: 5, z: 0)]
+        let triangle: [3 of Point<3, Double>] = [Point(x: 1, y: 1, z: 0), Point(x: 4, y: 2, z: 0), Point(x: 2, y: 5, z: 0)]
         let found = Galerkin.Reference.Triangle.quadrature(degree: 0, Double.self).integral {
             Galerkin.Jacobian.Surface(Galerkin.Reference.Triangle.shape(at: $0), corners: triangle).determinant
         }
@@ -38,7 +38,7 @@ extension `Galerkin Tests`.Surface {
     @Test
     func `The normal is square to the face and points where its corners turn counterclockwise`() {
         let rule = Galerkin.Reference.Quadrilateral.quadrature(degree: 3, Double.self)
-        let shapes = rule.points.map { Galerkin.Reference.Quadrilateral.shape(at: $0) }
+        let shapes = rule.samples.map { Galerkin.Reference.Quadrilateral.shape(at: $0.point) }
         let first = Galerkin.Jacobian.Surface(shapes[0], corners: Self.tilted).normal
         for shape in shapes {
             let jacobian = Galerkin.Jacobian.Surface(shape, corners: Self.tilted)
@@ -47,14 +47,14 @@ extension `Galerkin Tests`.Surface {
             #expect(abs(normal.dot(jacobian.eta)) < 1e-14)
             #expect(abs(normal.dot(first) / (normal.length * first.length) - 1) < 1e-14)
         }
-        let square = [
-            Point<3, Double>(x: 0, y: 0, z: 2), Point(x: 1, y: 0, z: 2), Point(x: 1, y: 1, z: 2), Point(x: 0, y: 1, z: 2),
+        let square: [4 of Point<3, Double>] = [
+            Point(x: 0, y: 0, z: 2), Point(x: 1, y: 0, z: 2), Point(x: 1, y: 1, z: 2), Point(x: 0, y: 1, z: 2),
         ]
         let up = Galerkin.Jacobian.Surface(Galerkin.Reference.Quadrilateral.shape(at: Point(x: 0.3, y: -0.2)), corners: square)
         #expect(up.normal.z > 0 && abs(up.normal.x) < 1e-15 && abs(up.normal.y) < 1e-15)
         let down = Galerkin.Jacobian.Surface(
             Galerkin.Reference.Quadrilateral.shape(at: Point(x: 0.3, y: -0.2)),
-            corners: square.reversed()
+            corners: [square[3], square[2], square[1], square[0]]
         )
         #expect(down.normal.z < 0)
         #expect(abs(down.determinant - up.determinant) < 1e-15)
@@ -62,8 +62,8 @@ extension `Galerkin Tests`.Surface {
 
     @Test
     func `A warped face's area is the area of the surface its corners span`() {
-        let corners = [
-            Point<3, Double>(x: 0, y: 0, z: 0), Point(x: 1, y: 0, z: 0), Point(x: 1, y: 1, z: 1), Point(x: 0, y: 1, z: 0),
+        let corners: [4 of Point<3, Double>] = [
+            Point(x: 0, y: 0, z: 0), Point(x: 1, y: 0, z: 0), Point(x: 1, y: 1, z: 1), Point(x: 0, y: 1, z: 0),
         ]
         let steps = 400
         func weight(_ i: Int) -> Double { i == 0 || i == steps ? 1 : (i % 2 == 1 ? 4 : 2) }

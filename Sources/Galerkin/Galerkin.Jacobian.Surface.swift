@@ -13,16 +13,14 @@ extension Galerkin.Jacobian {
 
 extension Galerkin.Jacobian.Surface {
     @inlinable
-    public init(_ shape: Galerkin.Shape<Scalar>, corners: [Point<3, Scalar>]) {
-        precondition(corners.count == shape.count, "one corner per shape function")
-        var xi = Vector<3, Scalar>.zero
-        var eta = Vector<3, Scalar>.zero
-        for index in corners.indices {
-            let corner = corners[index].coordinates
-            xi += corner.scaled(by: shape.xi[index])
-            eta += corner.scaled(by: shape.eta[index])
+    public init<let Count: Int>(_ shape: Galerkin.Shape<2, Count, Scalar>, corners: [Count of Point<3, Scalar>]) {
+        let x = Vector(corners).map { $0.x }
+        let y = Vector(corners).map { $0.y }
+        let z = Vector(corners).map { $0.z }
+        func row(_ slopes: Vector<Count, Scalar>) -> Vector<3, Scalar> {
+            Vector(x: slopes.dot(x), y: slopes.dot(y), z: slopes.dot(z))
         }
-        self.init(xi: xi, eta: eta)
+        self.init(xi: row(shape.xi), eta: row(shape.eta))
     }
 
     @inlinable

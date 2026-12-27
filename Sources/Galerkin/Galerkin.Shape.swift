@@ -1,33 +1,38 @@
 extension Galerkin {
-    @frozen public struct Shape<Scalar: BinaryFloatingPoint> {
-        public let values: [Scalar]
-        public let xi: [Scalar]
-        public let eta: [Scalar]
-        public let zeta: [Scalar]
+    @frozen public struct Shape<let N: Int, let Count: Int, Scalar: BinaryFloatingPoint> {
+        public let values: Vector<Count, Scalar>
+        public let slopes: Vector<N, Vector<Count, Scalar>>
 
         @inlinable
-        public init(values: [Scalar], xi: [Scalar], eta: [Scalar], zeta: [Scalar] = []) {
-            precondition(values.count == xi.count && values.count == eta.count, "one value and gradient per corner")
-            precondition(zeta.isEmpty || zeta.count == values.count, "no ζ, or one per corner")
+        public init(values: Vector<Count, Scalar>, slopes: Vector<N, Vector<Count, Scalar>>) {
             self.values = values
-            self.xi = xi
-            self.eta = eta
-            self.zeta = zeta
+            self.slopes = slopes
         }
     }
 }
 
 extension Galerkin.Shape {
     @inlinable
-    public var count: Int { values.count }
+    public func interpolated(_ corners: Vector<Count, Scalar>) -> Scalar { values.dot(corners) }
+}
+
+extension Galerkin.Shape where N == 2 {
+    @inlinable
+    public var xi: Vector<Count, Scalar> { slopes.x }
 
     @inlinable
-    public func interpolated(_ corners: [Scalar]) -> Scalar {
-        precondition(corners.count == count, "one value per corner")
-        var sum: Scalar = 0
-        for index in values.indices { sum += values[index] * corners[index] }
-        return sum
-    }
+    public var eta: Vector<Count, Scalar> { slopes.y }
+}
+
+extension Galerkin.Shape where N == 3 {
+    @inlinable
+    public var xi: Vector<Count, Scalar> { slopes.x }
+
+    @inlinable
+    public var eta: Vector<Count, Scalar> { slopes.y }
+
+    @inlinable
+    public var zeta: Vector<Count, Scalar> { slopes.z }
 }
 
 extension Galerkin.Shape: Equatable {}

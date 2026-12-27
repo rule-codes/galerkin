@@ -1,26 +1,24 @@
 extension Galerkin {
-    @frozen public struct Unknowns {
-        public let components: Int
-        public let count: Int
-        @usableFromInline let numbers: [Int]
+    @frozen public struct Unknowns<let Components: Int> {
+        public let count: Cardinal
+        @usableFromInline let numbers: [Vector<Components, Ordinal?>]
 
         @inlinable
-        public init(vertices: Cardinal, components: Cardinal, held: [Int: Set<Int>] = [:]) {
-            precondition(components > .zero, "a vertex has at least one unknown")
-            let vertices = Int(bitPattern: vertices)
-            let components = Int(bitPattern: components)
-            var numbers = [Int](repeating: -1, count: vertices * components)
-            var count = 0
-            for vertex in (0..<vertices) {
-                let fixed = held[vertex] ?? []
-                for component in (0..<components) {
+        public init(vertices: Cardinal, held: [Int: Set<Int>] = [:]) {
+            var numbers: [Vector<Components, Ordinal?>] = []
+            numbers.reserveCapacity(Int(clamping: vertices))
+            var count: UInt = 0
+            for _ in (0..<UInt(vertices)) {
+                let fixed = held[numbers.count] ?? []
+                var row = Vector<Components, Ordinal?>(repeating: nil)
+                for component in row.components.indices {
                     guard !fixed.contains(component) else { continue }
-                    numbers[components * vertex + component] = count
+                    row.components[component] = Ordinal(count)
                     count += 1
                 }
+                numbers.append(row)
             }
-            self.components = components
-            self.count = count
+            self.count = Cardinal(count)
             self.numbers = numbers
         }
     }
@@ -29,14 +27,21 @@ extension Galerkin {
 extension Galerkin.Unknowns {
 
     @inlinable
-    public var vertices: Int { numbers.count / components }
+    public var vertices: Int { numbers.count }
 
     @inlinable
     public subscript(vertex: Ordinal, component: Ordinal) -> Ordinal? {
-        let vertex = Int(bitPattern: vertex)
         let component = Int(bitPattern: component)
-        let number = numbers[components * vertex + component]
-        return number >= 0 ? Ordinal(UInt(number)) : nil
+        guard let row = row(of: Int(bitPattern: vertex))?.components, component >= 0, component < row.count else {
+            return nil
+        }
+        return row[component]
+    }
+
+    @inlinable
+    func row(of vertex: Int) -> Vector<Components, Ordinal?>? {
+        guard vertex >= 0, vertex < numbers.count else { return nil }
+        return numbers[vertex]
     }
 }
 
